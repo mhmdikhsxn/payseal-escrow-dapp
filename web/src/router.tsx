@@ -10,6 +10,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { NetworkBanner } from '@/components/layout/NetworkBanner';
 import { SupportFloatingWidget } from '@/components/support/SupportFloatingWidget';
 import { BlogPage } from '@/pages/BlogPage';
+import { AboutPage } from '@/pages/AboutPage';
 import { CreateInvoicePage } from '@/pages/CreateInvoicePage';
 import { CreateProjectPage } from '@/pages/CreateProjectPage';
 import { CreateWizardPage } from '@/pages/CreateWizardPage';
@@ -145,6 +146,12 @@ const blogRoute = createRoute({
   component: BlogPage,
 });
 
+const aboutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/about',
+  component: AboutPage,
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   projectsRoute,
@@ -160,6 +167,7 @@ const routeTree = rootRoute.addChildren([
   createRouteDef,
   escrowRoomRoute,
   blogRoute,
+  aboutRoute,
 ]);
 
 export const router = createRouter({

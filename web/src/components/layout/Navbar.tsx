@@ -23,7 +23,7 @@ import { fmtUSDC } from '@/lib/utils';
 import { NetworkSepolia, TokenUSDC } from '@web3icons/react';
 
 type DropdownKey = 'protocol' | 'resources' | null;
-type TopNavKey = 'protocol' | 'dashboard' | 'create' | 'room' | 'resources' | 'blog' | null;
+type TopNavKey = 'protocol' | 'dashboard' | 'create' | 'room' | 'resources' | 'blog' | 'about' | null;
 
 export function Navbar() {
   const { location } = useRouterState();
@@ -54,7 +54,9 @@ export function Navbar() {
         ? 'room'
         : pathname.startsWith('/blog')
           ? 'blog'
-          : clickedSection;
+          : pathname.startsWith('/about')
+            ? 'about'
+            : clickedSection;
 
   const protocolMenu = [
     {
@@ -319,6 +321,16 @@ export function Navbar() {
                 Blog
               </span>
             </Link>
+
+            <Link
+              to="/about"
+              onClick={() => setClickedSection(null)}
+              className={topItemClass(activeTopKey === 'about')}
+            >
+              <span className="inline-block transition-transform duration-200 group-hover:-translate-y-0.5">
+                About
+              </span>
+            </Link>
           </nav>
 
           {/* Right: Connect Wallet (No Dashboard text shown when disconnected) */}
@@ -419,13 +431,13 @@ export function Navbar() {
                 className="fixed inset-0 bg-black/70 backdrop-blur-sm"
               />
 
-              {/* Slide-in Panel (Right to Left) */}
+              {/* Slide-in Panel (Left Side, Column, Absolute Top) */}
               <motion.aside
-                initial={{ x: '100%' }}
+                initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
-                exit={{ x: '100%' }}
+                exit={{ x: '-100%' }}
                 transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-                className="fixed top-0 right-0 bottom-0 w-[82%] max-w-[320px] bg-[#080a0f]/95 backdrop-blur-2xl border-l border-white/10 shadow-[-20px_0_50px_rgba(0,0,0,0.7)] flex flex-col justify-between p-5 overflow-y-auto"
+                className="absolute top-0 left-0 bottom-0 w-[82%] max-w-[320px] bg-[#080a0f]/95 backdrop-blur-2xl border-r border-white/10 shadow-[20px_0_50px_rgba(0,0,0,0.7)] flex flex-col justify-between p-5 overflow-y-auto"
               >
                 <div className="space-y-6">
                   {/* Drawer Header */}
@@ -527,6 +539,18 @@ export function Navbar() {
                     >
                       <MessageSquareQuote className="w-4 h-4 text-purple-400 shrink-0" />
                       <span>Blog</span>
+                    </Link>
+                    <Link
+                      to="/about"
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                        pathname.startsWith('/about')
+                          ? 'bg-white/10 text-white font-semibold'
+                          : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      <FileCode2 className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <span>About</span>
                     </Link>
                   </nav>
                 </div>
