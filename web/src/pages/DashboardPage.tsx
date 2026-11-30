@@ -588,6 +588,16 @@ export function DashboardPage() {
   const [newScopeAmount, setNewScopeAmount] = useState('2500');
   const [newScopeDeadline, setNewScopeDeadline] = useState('12/25/2026');
 
+  // Edit General Details CRUD Modal state
+  const [isEditProjectModalOpen, setIsEditProjectModalOpen] = useState(false);
+  const [editProjectTitle, setEditProjectTitle] = useState('');
+  const [editProjectDescription, setEditProjectDescription] = useState('');
+  const [editProjectCategory, setEditProjectCategory] = useState('Smart Contract & DApp');
+  const [editProjectPayee, setEditProjectPayee] = useState('');
+  const [editProjectChain, setEditProjectChain] = useState('Base Sepolia');
+  const [editProjectDaysLeft, setEditProjectDaysLeft] = useState('30');
+  const [editProjectStatus, setEditProjectStatus] = useState<MockProject['status']>('INACTIVE');
+
   const [invoiceList] = useState(() => {
     try {
       const saved = localStorage.getItem('payseal_custom_invoices');
@@ -651,6 +661,65 @@ export function DashboardPage() {
   const handleVerifyIdentity = () => {
     setIsIdentityVerified(true);
     showToast('EIP-191 Identity Verified: Wallet credentials cryptographically proven.');
+  };
+
+  const openEditProjectModal = (proj: MockProject) => {
+    setEditProjectTitle(proj.title);
+    setEditProjectDescription(proj.description);
+    setEditProjectCategory(proj.category);
+    setEditProjectPayee(proj.payeeName);
+    setEditProjectChain(proj.chain);
+    setEditProjectDaysLeft(String(proj.daysLeft));
+    setEditProjectStatus(proj.status);
+    setIsEditProjectModalOpen(true);
+  };
+
+  const syncCustomProjectsStorage = (nextList: MockProject[]) => {
+    try {
+      const initialIds = new Set(INITIAL_PROJECTS.map((p) => p.id));
+      const customOnly = nextList.filter((p) => !initialIds.has(p.id));
+      localStorage.setItem('payseal_custom_projects', JSON.stringify(customOnly));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleSaveProjectEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedProjectId || !editProjectTitle.trim()) return;
+
+    setProjectList((prev) => {
+      const next = prev.map((proj) => {
+        if (proj.id !== selectedProjectId) return proj;
+        return {
+          ...proj,
+          title: editProjectTitle.trim(),
+          description: editProjectDescription.trim() || proj.description,
+          category: editProjectCategory.trim() || proj.category,
+          payeeName: editProjectPayee.trim() || proj.payeeName,
+          chain: editProjectChain.trim() || proj.chain,
+          daysLeft: Math.max(0, Number(editProjectDaysLeft) || proj.daysLeft),
+          status: editProjectStatus,
+        };
+      });
+      syncCustomProjectsStorage(next);
+      return next;
+    });
+
+    setIsEditProjectModalOpen(false);
+    showToast('General details updated successfully.');
+  };
+
+  const handleDeleteCurrentProject = () => {
+    if (!selectedProjectId) return;
+    setProjectList((prev) => {
+      const next = prev.filter((proj) => proj.id !== selectedProjectId);
+      syncCustomProjectsStorage(next);
+      return next;
+    });
+    setIsEditProjectModalOpen(false);
+    setSelectedProjectId(null);
+    showToast('Project removed from workspace.');
   };
 
   const handleFundMilestoneSubmit = () => {
@@ -1080,12 +1149,12 @@ export function DashboardPage() {
                 type="button"
                 onClick={() => setIsProfileModalOpen(true)}
                 title="Open Profile & Account Info"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#12151f] hover:bg-white/10 border border-white/10 hover:border-cyan-500/40 text-xs font-medium text-white transition cursor-pointer shadow-sm"
+                className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-full bg-[#12151f] hover:bg-white/10 border border-white/10 hover:border-cyan-500/40 text-xs font-medium text-white transition cursor-pointer shadow-sm"
               >
                 <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center text-[10px] font-bold text-black shrink-0">
                   P
                 </div>
-                <span className="font-mono text-zinc-200">{displayUsername}</span>
+                <span className="font-mono text-zinc-200 hidden sm:inline">{displayUsername}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
               </button>
             ) : (
@@ -1094,7 +1163,7 @@ export function DashboardPage() {
                   type="button"
                   onClick={() => setIsProfileModalOpen(true)}
                   title="Open Profile Info"
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#12151f] hover:bg-white/10 border border-white/10 hover:border-cyan-500/40 text-xs font-medium text-white transition cursor-pointer shadow-sm"
+                  className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-full bg-[#12151f] hover:bg-white/10 border border-white/10 hover:border-cyan-500/40 text-xs font-medium text-white transition cursor-pointer shadow-sm"
                 >
                   <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center text-[10px] font-bold text-black shrink-0">
                     P
@@ -1105,7 +1174,7 @@ export function DashboardPage() {
                 <button
                   type="button"
                   onClick={openConnectModal}
-                  className="px-4 py-2 rounded-full bg-gradient-to-r from-[#077A65] via-[#098C76] to-[#0A8884] hover:brightness-110 text-white text-xs font-semibold shadow-sm transition cursor-pointer flex items-center gap-1.5"
+                  className="px-3 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#077A65] via-[#098C76] to-[#0A8884] hover:brightness-110 text-white text-xs font-semibold shadow-sm transition cursor-pointer flex items-center gap-1.5"
                 >
                   <Wallet className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Connect Wallet</span>
@@ -1116,12 +1185,12 @@ export function DashboardPage() {
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar (Full Rounded Pill) */}
       <nav
         aria-label="Mobile Navigation"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-3 pt-1 pointer-events-none"
       >
-        <div className="pointer-events-auto mx-auto max-w-md rounded-2xl bg-[#0b0d13]/92 backdrop-blur-2xl border border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.75)] grid grid-cols-5 gap-1 p-1.5">
+        <div className="pointer-events-auto mx-auto max-w-md rounded-full bg-[#0b0d13]/95 backdrop-blur-2xl border border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.8)] grid grid-cols-5 gap-1 p-1.5">
           {(
             [
               { id: 'projects', label: 'Projects', icon: Lock },
@@ -1141,7 +1210,7 @@ export function DashboardPage() {
                   navigate({ to: `/${tab.id}` });
                   setSelectedProjectId(null);
                 }}
-                className={`relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-colors cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-full transition-colors cursor-pointer ${
                   isActive
                     ? 'text-black font-semibold'
                     : 'text-zinc-400 hover:text-white'
@@ -1151,7 +1220,7 @@ export function DashboardPage() {
                   <motion.span
                     layoutId="mobileDashboardNavPill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-xl bg-white shadow-sm"
+                    className="absolute inset-0 rounded-full bg-white shadow-sm"
                   />
                 )}
                 <Icon className="relative z-10 w-4 h-4 shrink-0" />
@@ -1578,6 +1647,7 @@ export function DashboardPage() {
                     <h3 className="text-lg font-bold tracking-tight">General Details</h3>
                     <button
                       type="button"
+                      onClick={() => openEditProjectModal(currentSelectedProject)}
                       aria-label="Edit project details"
                       className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition cursor-pointer text-white"
                     >
@@ -1752,7 +1822,7 @@ export function DashboardPage() {
           /* VIEW 2: Payseal Wallet */
           <div className="space-y-6">
             {/* Top Payseal Wallet Hero Card */}
-            <div className={`${card3DClass} p-5 sm:p-8 space-y-5 sm:space-y-6 relative overflow-hidden`}>
+            <div className={`${card3DClass} p-4 sm:p-8 space-y-5 sm:space-y-6 relative overflow-hidden`}>
               <div className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl" />
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
@@ -1760,7 +1830,7 @@ export function DashboardPage() {
                   <div className="text-[11px] font-mono tracking-widest uppercase text-cyan-400 font-bold">
                     PAYSEAL WALLET
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-between sm:justify-start gap-3">
                     <span className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-mono tabular-nums inline-flex items-start">
                       {showWalletBalance ? (
                         <>
@@ -1851,25 +1921,29 @@ export function DashboardPage() {
                       )}
                     </button>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-zinc-400">
                     <span className="text-emerald-400 font-semibold flex items-center gap-1">
                       <Zap className="w-3.5 h-3.5" />
                       Stablecoin &bull; 1:1 USD
                     </span>
-                    <span>&bull;</span>
+                    <span className="hidden sm:inline">&bull;</span>
                     <span>Across 10 supported networks</span>
-                    <span>&bull;</span>
-                    <span className="text-zinc-500">Synced just now</span>
+                    <span className="hidden sm:inline">&bull;</span>
+                    <span className="hidden sm:inline text-zinc-500">Synced just now</span>
                   </div>
                 </div>
 
                 {/* Right Address & Sparkline Chart */}
-                <div className="flex flex-col items-start sm:items-end gap-2">
-                
-                  <div className="text-[11px] text-zinc-500">Last updated 1m ago</div>
+                <div className="w-full sm:w-auto flex flex-col items-stretch sm:items-end gap-2 p-3 rounded-2xl bg-white/[0.025] border border-white/[0.06] sm:p-0 sm:bg-transparent sm:border-0">
+                  <div className="flex items-center justify-between sm:justify-end gap-2">
+                    <span className="sm:hidden text-[10px] font-mono uppercase tracking-wider text-cyan-400">
+                      Live 24h
+                    </span>
+                    <div className="text-[11px] text-zinc-500">Last updated 1m ago</div>
+                  </div>
 
                   {/* Smooth Area Sparkline Chart */}
-                  <div className="w-44 sm:w-52 h-14 mt-1">
+                  <div className="w-full sm:w-52 h-14 mt-0.5 sm:mt-1">
                     <svg viewBox="0 0 220 60" className="w-full h-full overflow-visible">
                       <defs>
                         <linearGradient id="walletSparkGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1904,37 +1978,37 @@ export function DashboardPage() {
               </div>
 
               {/* Action Buttons: Deposit, Withdraw, Explorer */}
-              <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/10 relative z-10">
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3 pt-4 border-t border-white/10 relative z-10">
                 <button
                   type="button"
                   onClick={() => setIsDepositModalOpen(true)}
-                  className="px-5 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+                  className="px-3 sm:px-5 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm"
                 >
-                  <ArrowDownLeft className="w-3.5 h-3.5" />
+                  <ArrowDownLeft className="w-3.5 h-3.5 shrink-0" />
                   <span>Deposit</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsWithdrawModalOpen(true)}
-                  className="px-5 py-2.5 rounded-full bg-[#181b25] hover:bg-white/10 text-white border border-white/15 font-medium text-xs flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-3 sm:px-5 py-2.5 rounded-full bg-[#181b25] hover:bg-white/10 text-white border border-white/15 font-medium text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                   <span>Withdraw</span>
                 </button>
                 <a
                   href={`https://sepolia.basescan.org/address/${APP_CONFIG.escrowAddress || ''}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-5 py-2.5 rounded-full bg-[#181b25] hover:bg-white/10 text-white border border-white/15 font-medium text-xs flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-3 sm:px-5 py-2.5 rounded-full bg-[#181b25] hover:bg-white/10 text-white border border-white/15 font-medium text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   <span>Explorer</span>
                 </a>
               </div>
             </div>
 
             {/* Chain Selector with Official Crypto Network Icons */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+            <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 pb-1 text-xs">
               {(
                 [
                   { id: 'All chains', label: 'All chains', icon: null },
@@ -1968,10 +2042,10 @@ export function DashboardPage() {
             </div>
 
             {/* Bottom Grid: Assets Table & Supported Tokens */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
               {/* Left Assets Table */}
-              <div className={`lg:col-span-8 ${card3DClass} p-6 space-y-4`}>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className={`lg:col-span-8 ${card3DClass} p-4 sm:p-6 space-y-4`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                   <div className="flex items-center gap-1 p-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium self-start">
                     <button
                       type="button"
@@ -1994,14 +2068,14 @@ export function DashboardPage() {
                   </div>
 
                   {/* Search Input */}
-                  <div className="relative flex-1 max-w-xs">
+                  <div className="relative w-full sm:flex-1 sm:max-w-xs">
                     <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
                     <input
                       type="text"
                       placeholder="Search asset or chain"
                       value={walletSearchQuery}
                       onChange={(e) => setWalletSearchQuery(e.target.value)}
-                      className="w-full pl-8 pr-4 py-1.5 rounded-full bg-[#0b0d13] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-500"
+                      className="w-full pl-8 pr-4 py-2 sm:py-1.5 rounded-full bg-[#0b0d13] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-500"
                     />
                   </div>
                 </div>
@@ -2107,8 +2181,8 @@ export function DashboardPage() {
               </div>
 
               {/* Right Cards: Supported Tokens & Active Networks */}
-              <div className="lg:col-span-4 space-y-6">
-                <div className={`${card3DClass} p-6 space-y-4`}>
+              <div className="lg:col-span-4 space-y-5 sm:space-y-6">
+                <div className={`${card3DClass} p-4 sm:p-6 space-y-4`}>
                   <div className="text-xs font-mono font-bold uppercase text-zinc-400">
                     SUPPORTED TOKENS
                   </div>
@@ -2130,7 +2204,7 @@ export function DashboardPage() {
                   </div>
                 </div>
 
-                <div className={`${card3DClass} p-6 space-y-4`}>
+                <div className={`${card3DClass} p-4 sm:p-6 space-y-4`}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold uppercase text-zinc-400">
                       ACTIVE NETWORKS
@@ -2141,7 +2215,7 @@ export function DashboardPage() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2.5 text-center text-xs text-zinc-300">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-2.5 text-center text-xs text-zinc-300">
                     {[
                       { name: 'Base', icon: <NetworkBase variant="branded" size={22} /> },
                       { name: 'Ethereum', icon: <NetworkEthereum variant="branded" size={22} /> },
@@ -3263,6 +3337,159 @@ export function DashboardPage() {
                 )}
               </div>
             </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* 5B. Modal: Edit Project General Details (CRUD) */}
+      <AnimatePresence>
+        {isEditProjectModalOpen && currentSelectedProject && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsEditProjectModalOpen(false)}
+              className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            />
+            <motion.form
+              onSubmit={handleSaveProjectEdit}
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className={`relative w-full max-w-lg ${card3DClass} p-5 sm:p-7 z-10 space-y-4 max-h-[90vh] overflow-y-auto`}
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 font-bold">
+                    EDIT GENERAL DETAILS
+                  </span>
+                  <h3 className="text-lg font-bold text-white mt-0.5">
+                    Update Project Scope &amp; Info
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsEditProjectModalOpen(false)}
+                  aria-label="Close edit modal"
+                  className="p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="block text-zinc-400 mb-1 font-medium">Project Title</label>
+                  <input
+                    type="text"
+                    required
+                    value={editProjectTitle}
+                    onChange={(e) => setEditProjectTitle(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-white focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-zinc-400 mb-1 font-medium">Description</label>
+                  <textarea
+                    rows={3}
+                    value={editProjectDescription}
+                    onChange={(e) => setEditProjectDescription(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-white focus:outline-none focus:border-cyan-500 resize-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-zinc-400 mb-1 font-medium">Payee</label>
+                    <input
+                      type="text"
+                      value={editProjectPayee}
+                      onChange={(e) => setEditProjectPayee(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-white focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-zinc-400 mb-1 font-medium">Category</label>
+                    <input
+                      type="text"
+                      value={editProjectCategory}
+                      onChange={(e) => setEditProjectCategory(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-white focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-zinc-400 mb-1 font-medium">Status</label>
+                    <select
+                      value={editProjectStatus}
+                      onChange={(e) =>
+                        setEditProjectStatus(e.target.value as MockProject['status'])
+                      }
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-white focus:outline-none focus:border-cyan-500"
+                    >
+                      <option value="INACTIVE">INACTIVE</option>
+                      <option value="ACTIVE">ACTIVE</option>
+                      <option value="COMPLETED">COMPLETED</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-zinc-400 mb-1 font-medium">Chain</label>
+                    <select
+                      value={editProjectChain}
+                      onChange={(e) => setEditProjectChain(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-white focus:outline-none focus:border-cyan-500"
+                    >
+                      <option value="Base">Base</option>
+                      <option value="Base Sepolia">Base Sepolia</option>
+                      <option value="Ethereum">Ethereum</option>
+                      <option value="Arbitrum">Arbitrum</option>
+                      <option value="Optimism">Optimism</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-zinc-400 mb-1 font-medium">Days Left</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={editProjectDaysLeft}
+                      onChange={(e) => setEditProjectDaysLeft(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-white font-mono focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={handleDeleteCurrentProject}
+                  className="px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Project</span>
+                </button>
+
+                <div className="flex items-center gap-2 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditProjectModalOpen(false)}
+                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 font-medium text-xs transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white font-semibold text-xs transition cursor-pointer"
+                  >
+                    Save Changes
+                  </button>
+                </div>
+              </div>
+            </motion.form>
           </div>
         )}
       </AnimatePresence>

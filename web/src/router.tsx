@@ -41,7 +41,6 @@ const rootRoute = createRootRoute({
           <div className="relative z-10">
             <Outlet />
           </div>
-          <SupportFloatingWidget />
         </div>
       );
     }
