@@ -2198,14 +2198,14 @@ export function DashboardPage() {
               </div>
             </div>
 
-            {/* Clean Dropdown Selectors (Type, Chain, Token) - No Scrollable Pill Bar */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#141720] border border-white/10 text-xs text-zinc-300">
+            {/* Clean Dropdown Selectors (Type, Chain, Token) */}
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+              <div className="relative flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-[#141720] border border-white/10 text-xs text-zinc-300">
                 <span className="text-zinc-500">Type:</span>
                 <select
                   value={txTypeFilter}
                   onChange={(e) => setTxTypeFilter(e.target.value)}
-                  className="bg-transparent text-white font-medium focus:outline-none cursor-pointer pr-2"
+                  className="bg-transparent text-white font-medium focus:outline-none cursor-pointer pr-1 truncate"
                 >
                   {TX_TYPE_OPTIONS.map((opt) => (
                     <option key={opt} value={opt} className="bg-[#141720] text-white">
@@ -2215,12 +2215,12 @@ export function DashboardPage() {
                 </select>
               </div>
 
-              <div className="relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#141720] border border-white/10 text-xs text-zinc-300">
+              <div className="relative flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-[#141720] border border-white/10 text-xs text-zinc-300">
                 <span className="text-zinc-500">Chain:</span>
                 <select
                   value={txChainFilter}
                   onChange={(e) => setTxChainFilter(e.target.value)}
-                  className="bg-transparent text-white font-medium focus:outline-none cursor-pointer pr-2"
+                  className="bg-transparent text-white font-medium focus:outline-none cursor-pointer pr-1 truncate"
                 >
                   <option value="All chains" className="bg-[#141720] text-white">All chains</option>
                   <option value="Base Sepolia" className="bg-[#141720] text-white">Base Sepolia</option>
@@ -2229,12 +2229,12 @@ export function DashboardPage() {
                 </select>
               </div>
 
-              <div className="relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#141720] border border-white/10 text-xs text-zinc-300">
+              <div className="col-span-2 sm:col-span-1 relative flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-[#141720] border border-white/10 text-xs text-zinc-300">
                 <span className="text-zinc-500">Token:</span>
                 <select
                   value={txTokenFilter}
                   onChange={(e) => setTxTokenFilter(e.target.value)}
-                  className="bg-transparent text-white font-medium focus:outline-none cursor-pointer pr-2"
+                  className="bg-transparent text-white font-medium focus:outline-none cursor-pointer pr-1"
                 >
                   <option value="All tokens" className="bg-[#141720] text-white">All tokens</option>
                   <option value="USDC" className="bg-[#141720] text-white">USDC</option>
@@ -2243,8 +2243,39 @@ export function DashboardPage() {
               </div>
             </div>
 
-            {/* Transactions Table */}
-            <div className={`${card3DClass} overflow-hidden`}>
+            {/* Mobile Transactions Cards */}
+            <div className="md:hidden space-y-3">
+              {filteredTransactions.length === 0 ? (
+                <div className={`${card3DClass} p-8 text-center text-xs text-zinc-500 font-medium`}>
+                  No transactions matching filters
+                </div>
+              ) : (
+                filteredTransactions.map((tx) => (
+                  <div key={tx.id} className={`${card3DClass} p-4 space-y-2.5`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-white">{tx.type}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-medium">
+                        {tx.status}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs text-zinc-400 truncate">{tx.project}</span>
+                      <span className="text-sm font-mono font-bold text-emerald-400 shrink-0">
+                        ${tx.amount.toLocaleString('en-US')} {tx.token}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-zinc-500 pt-2 border-t border-white/5">
+                      <span>{tx.chain}</span>
+                      <span className="font-mono text-cyan-400">{tx.txHash}</span>
+                      <span>{tx.date}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Transactions Table */}
+            <div className={`hidden md:block ${card3DClass} overflow-hidden`}>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-white/[0.03] border-b border-white/10 text-[11px] font-mono uppercase text-zinc-400">
@@ -2350,7 +2381,41 @@ export function DashboardPage() {
               </button>
             </div>
 
-            <div className={`${card3DClass} overflow-hidden`}>
+            {/* Mobile Invoices Cards */}
+            <div className="md:hidden space-y-3">
+              {invoiceList.map((inv) => (
+                <button
+                  key={inv.id}
+                  type="button"
+                  onClick={() => navigate({ to: '/invoices/$id', params: { id: inv.id } })}
+                  className={`w-full text-left ${card3DClass} p-4 space-y-2.5 cursor-pointer`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-mono font-bold text-cyan-400">{inv.id}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
+                        inv.status === 'Paid'
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                      }`}
+                    >
+                      {inv.status}
+                    </span>
+                  </div>
+                  <div className="text-sm font-bold text-white truncate">{inv.project}</div>
+                  <div className="flex items-center justify-between text-xs pt-1.5 border-t border-white/5">
+                    <span className="text-zinc-400 font-mono truncate">{inv.client}</span>
+                    <span className="font-mono font-bold text-white shrink-0">
+                      ${inv.amount.toLocaleString('en-US')} USDC
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-zinc-500">Due: {inv.dueDate}</div>
+                </button>
+              ))}
+            </div>
+
+            {/* Desktop Invoices Table */}
+            <div className={`hidden md:block ${card3DClass} overflow-hidden`}>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-white/[0.03] border-b border-white/10 text-[11px] font-mono uppercase text-zinc-400">

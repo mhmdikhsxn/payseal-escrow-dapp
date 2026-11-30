@@ -343,7 +343,7 @@ export function Navbar() {
             </Link>
           </nav>
 
-          {/* Right: Connect Wallet (No Dashboard text shown when disconnected) */}
+          {/* Right: Connect Wallet (hidden when connected on < lg, moved into mobile drawer footer) */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <ConnectButton.Custom>
               {({
@@ -358,6 +358,7 @@ export function Navbar() {
                 const connected = ready && account && chain;
                 return (
                   <div
+                    className={connected ? 'hidden lg:block' : ''}
                     {...(!ready && {
                       'aria-hidden': true,
                       style: { opacity: 0, pointerEvents: 'none' },
@@ -568,15 +569,90 @@ export function Navbar() {
                     </nav>
                   </div>
 
-                  {/* Drawer Footer */}
-                  <div className="pt-4 border-t border-white/10 space-y-3">
-                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07] text-xs">
-                      <span className="text-zinc-400 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        Base Sepolia
-                      </span>
-                      <span className="font-mono text-[11px] text-zinc-500">Testnet</span>
-                    </div>
+                  {/* Drawer Footer: Wallet Account Info */}
+                  <div className="pt-4 border-t border-white/10 space-y-2.5">
+                    <ConnectButton.Custom>
+                      {({
+                        account,
+                        chain,
+                        openAccountModal,
+                        openChainModal,
+                        openConnectModal,
+                        mounted,
+                      }) => {
+                        const ready = mounted;
+                        const connected = ready && account && chain;
+                        if (!ready) return null;
+
+                        if (!connected) {
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMobileOpen(false);
+                                openConnectModal?.();
+                              }}
+                              className="w-full btn-primary px-4 py-2.5 rounded-xl text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
+                            >
+                              <Wallet className="w-3.5 h-3.5" />
+                              <span>Connect Wallet</span>
+                            </button>
+                          );
+                        }
+
+                        if (chain.unsupported) {
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMobileOpen(false);
+                                openChainModal?.();
+                              }}
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-medium text-amber-300 cursor-pointer"
+                            >
+                              Wrong Network (Switch)
+                            </button>
+                          );
+                        }
+
+                        return (
+                          <div className="flex items-center justify-between gap-2 bg-surface border border-white/12 rounded-xl px-3 py-2.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMobileOpen(false);
+                                openChainModal?.();
+                              }}
+                              className="text-[11px] font-mono text-emerald-400 hover:text-emerald-300 cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+                            >
+                              <NetworkSepolia variant="branded" size={14} />
+                              <span>{chain.name}</span>
+                            </button>
+                            <div className="h-5 w-px bg-white/10 shrink-0" />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMobileOpen(false);
+                                openAccountModal?.();
+                              }}
+                              className="text-right leading-tight cursor-pointer min-w-0"
+                            >
+                              <div className="text-xs font-mono font-semibold text-white inline-flex items-center gap-1 justify-end">
+                                <TokenUSDC variant="branded" size={13} />
+                                <span className="truncate">
+                                  {env.isContractsConfigured
+                                    ? `${fmtUSDC(env.activeBalance)} mUSDC`
+                                    : account.displayBalance || 'Base Sepolia'}
+                                </span>
+                              </div>
+                              <div className="text-[10px] font-mono text-zinc-400 truncate">
+                                {account.displayName}
+                              </div>
+                            </button>
+                          </div>
+                        );
+                      }}
+                    </ConnectButton.Custom>
                   </div>
                 </motion.aside>
               </div>
