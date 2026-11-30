@@ -6,7 +6,7 @@ export function AboutPage() {
           # About Payseal.Fi
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-          Built to remove trust friction from remote <br /> &amp; Web3 work.
+          Built to remove trust friction from remote <br className="hidden md:block"/> &amp; Web3 work.
         </h1>
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
           Payseal.Fi began with a frustration familiar to almost every independent builder,
