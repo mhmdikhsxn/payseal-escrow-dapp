@@ -33,6 +33,7 @@ import {
   TrendingUp,
   UserCheck,
   Wallet,
+  Wifi,
   X,
   Zap,
 } from "lucide-react";
@@ -1509,10 +1510,10 @@ export function LandingPage() {
       {/* 3. Midcontract-Style Comparison Table with Top-to-Bottom Stagger, Sticky Header, & Glowing Payseal Column */}
       <div className="space-y-8">
         <div className="max-w-2xl">
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-tight">
+          <h2 className="text-2Jxl sm:text-4xl font-semibold tracking-tight text-white leading-tight">
             Enjoy low fees,
-            <span className="block">
-              work safely{" "}
+            <span className="md:block">
+              {" "}work safely{" "}
               <span className="relative inline-block pb-1">
                 <span className="inline-block pr-1 -mr-1 italic text-transparent bg-clip-text bg-[linear-gradient(110deg,#34d399_35%,#ecfdf5_50%,#34d399_65%)] bg-[length:200%_100%] animate-text-shimmer drop-shadow-[0_0_14px_rgba(52,211,153,0.45)]">
                   without overpaying
@@ -1711,7 +1712,7 @@ export function LandingPage() {
           >
             <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-white leading-[1.2]">
               Tired of{" "}
-              <span className="inline-flex items-center px-3.5 py-0.5 rounded-full border border-white/15 bg-white/5 text-emerald-400 text-2xl sm:text-3xl align-middle mx-1">
+              <span className="inline-flex items-center px-3.5 py-0.5 rounded-full border border-white/15 bg-white/5 text-emerald-400 text-xl sm:text-3xl align-middle mx-1">
                 Upwork
               </span>{" "}
               or{" "}
@@ -1719,7 +1720,8 @@ export function LandingPage() {
                 fiverr<span className="text-emerald-400">.</span>
               </span>{" "}
               eating your earnings?{" "}
-              <span className="text-emerald-400 block mt-2">
+
+              <span className="text-emerald-400 block mt-3 md:mt-2">
                 Move your active contracts on-chain in minutes
               </span>
             </h2>
@@ -1733,7 +1735,7 @@ export function LandingPage() {
             transition={{ duration: 0.48, delay: 0.2, ease: EASE_OUT }}
             className="glass-card rounded-3xl p-7 sm:p-8 border border-emerald-500/25 bg-gradient-to-br from-surface via-obsidian to-emerald-950/25 flex flex-col justify-between gap-6 relative overflow-hidden"
           >
-            <div className="space-y-1.5 relative z-10">
+            <div className="text-center relative z-10">
               <p className="text-xl sm:text-3xl font-normal text-white leading-snug">
                 You don&apos;t need permission
               </p>
@@ -1745,7 +1747,7 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-4 relative z-10">
+            <div className="flex flex-wrap items-center justify-center gap-4 relative z-10">
               <div className="inline-flex items-center gap-2 rounded-2xl bg-obsidian/80 border border-white/10 px-3 py-2 text-[11px] font-mono text-emerald-300">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 <span>98.5% Net Payout</span>
@@ -1771,7 +1773,7 @@ export function LandingPage() {
             </span>
             <span className="text-[11px] font-mono text-emerald-950 font-semibold bg-white/90 px-3 py-1 rounded-full inline-flex items-center gap-1.5">
               <NetworkSepolia variant="branded" size={13} />
-              <span>Base Sepolia • 1.5% Fee</span>
+              <span>1.5% Fee</span>
             </span>
           </motion.div>
 
@@ -1782,7 +1784,8 @@ export function LandingPage() {
               content: (
                 <>
                   Get paid <strong className="text-white">instantly</strong> in{" "}
-                  <strong className="text-white">USDC</strong> directly to your
+                  <strong className="text-white">USDC</strong> directly
+                  <br className="block md:hidden" /> to your
                   wallet
                 </>
               ),
@@ -1792,7 +1795,7 @@ export function LandingPage() {
               content: (
                 <>
                   <strong className="text-white">No more waiting</strong> days
-                  to withdraw. The 7-day Safety Hatch unlocks stuck milestones
+                  to withdraw. <br className="block md:hidden" /> The 7-day Safety Hatch unlocks stuck milestones
                 </>
               ),
             },
@@ -1853,8 +1856,8 @@ export function LandingPage() {
                 Keep{" "}
                 <strong className="font-semibold text-white">
                   up to 98.5%
-                </strong>{" "}
-                of what you earn
+                </strong>{" "} 
+                of <br className="block md:hidden" /> what you earn
               </div>
             </div>
 
@@ -1965,7 +1968,7 @@ export function LandingPage() {
   <div className="pointer-events-none absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
   <span className="relative z-10 animate-pulse text-zinc-400">✦</span>
-  <span className="relative z-10">THREE-STEP ESCROW WORKFLOW</span>
+  <span className="relative z-10">3-STEP ESCROW WORKFLOW</span>
 </div>
 
           <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-tight">
@@ -1974,7 +1977,7 @@ export function LandingPage() {
 
           <p className="text-sm text-zinc-400 max-w-xl mx-auto leading-relaxed">
             Zero middlemen, zero custodial risk. <br /> Funds are secured on Base in
-            audited smart contracts and released automatically.
+            audited smart contracts <br className="block md:hidden" /> and released automatically.
           </p>
 
           {/* Perspective Toggle */}
@@ -2035,7 +2038,7 @@ export function LandingPage() {
               </div>
               <p className="text-xs text-zinc-400 mt-2 leading-relaxed min-h-[44px]">
                 {workflowRole === "freelancers"
-                  ? "Your client deposits 100% of the milestone funds into the non-custodial smart contract before work starts."
+                  ? "Your client deposits 100% of the milestone funds into  the non-custodial smart contract before work starts."
                   : "Define deliverables and lock USDC into on-chain escrow. Funds never touch a middleman account."}
               </p>
             </div>
@@ -2221,24 +2224,24 @@ export function LandingPage() {
 
         </div>
 
-        {/* Feature Highlights beneath workflow (2 rows stacked vertically, clean, no background, lucide icons) */}
-        <div className="pt-2 flex flex-col gap-2.5 text-xs font-mono text-zinc-400">
-          <div className="flex items-center gap-2.5">
-            <Lock className="w-4 h-4 text-zinc-400 shrink-0" />
-            <span>
-              <strong className="text-white font-semibold">Non-Custodial Escrow:</strong>{" "}
-              Locked on Base, guarded by code
-            </span>
-          </div>
+       {/* Feature Highlights beneath workflow (2 rows stacked vertically, clean, no background, lucide icons) */}
+<div className="pt-2 flex flex-col gap-3 text-xs font-mono text-zinc-400">
+  <div className="flex items-start gap-2.5">
+    <Lock className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+    <div className="flex flex-col gap-0.5">
+      <strong className="text-white font-semibold">Non-Custodial Escrow</strong>
+      <span>Locked on Base, guarded by code</span>
+    </div>
+  </div>
 
-          <div className="flex items-center gap-2.5">
-            <UserCheck className="w-4 h-4 text-zinc-400 shrink-0" />
-            <span>
-              <strong className="text-white font-semibold">Zero Client Friction:</strong>{" "}
-              No account creation or KYC for client
-            </span>
-          </div>
-        </div>
+  <div className="flex items-start gap-2.5">
+    <UserCheck className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+    <div className="flex flex-col gap-0.5">
+      <strong className="text-white font-semibold">Zero Client Friction</strong>
+      <span>No account creation or KYC for client</span>
+    </div>
+  </div>
+</div>
       </div>
 
       {/* 6. Security Architecture */}
@@ -2817,7 +2820,7 @@ export function LandingPage() {
 
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-[1.15]">
               New Way to Manage{" "}
-              <span className="block bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(6,182,212,0.3)]">
+              <span className="block bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 bg-clip-text text-2xl md:text-3xl text-transparent drop-shadow-[0_0_25px_rgba(6,182,212,0.3)]">
                 Contracts On-Chain
               </span>
             </h2>
@@ -2881,208 +2884,312 @@ export function LandingPage() {
             </div>
 
             {/* Badges: NETWORK Base Sepolia, SETTLEMENT USDC & USDT, PROTOCOL */}
-            <div className="pt-2 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
-              <div className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-cyan-500/30 transition flex items-center gap-2.5 sm:gap-3">
-                <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0">
-                  <NetworkSepolia variant="branded" size={24} />
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-                    NETWORK
-                  </div>
-                  <div className="text-xs font-semibold text-white">
-                    Base Sepolia
-                  </div>
-                </div>
-              </div>
+<div className="pt-2 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3">
+  {/* Badge 1: NETWORK */}
+  <div className="px-3 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-cyan-500/30 transition flex items-center gap-2.5 sm:gap-3 min-w-0">
+    <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0">
+      <NetworkSepolia variant="branded" size={20} />
+    </div>
+    <div className="min-w-0">
+      <div className="text-[9px] sm:text-[10px] font-mono text-zinc-400 uppercase tracking-wider leading-tight">
+        NETWORK
+      </div>
+      <div className="text-[11px] sm:text-xs font-semibold text-white truncate">
+        Base Sepolia
+      </div>
+    </div>
+  </div>
 
-              <div className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-blue-500/30 transition flex items-center gap-2.5 sm:gap-3">
-                <div className="flex items-center -space-x-1.5 shrink-0">
-                  <TokenUSDC variant="branded" size={24} />
-                  <TokenUSDT variant="branded" size={24} />
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-                    CURRENCY
-                  </div>
-                  <div className="text-xs font-semibold text-white">
-                    USDC &bull; USDT
-                  </div>
-                </div>
-              </div>
+  {/* Badge 2: CURRENCY */}
+  <div className="px-3 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-blue-500/30 transition flex items-center gap-2.5 sm:gap-3 min-w-0">
+    <div className="h-8 px-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center -space-x-1.5 shrink-0">
+      <TokenUSDC variant="branded" size={18} />
+      <TokenUSDT variant="branded" size={18} />
+    </div>
+    <div className="min-w-0">
+      <div className="text-[9px] sm:text-[10px] font-mono text-zinc-400 uppercase tracking-wider leading-tight">
+        CURRENCY
+      </div>
+      <div className="text-[11px] sm:text-xs font-semibold text-white truncate">
+        USDC &bull; USDT
+      </div>
+    </div>
+  </div>
 
-              <div className="col-span-2 sm:col-span-1 px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-emerald-500/30 transition flex items-center gap-2.5 sm:gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-                    PROTOCOL
-                  </div>
-                  <div className="text-xs font-semibold text-white">
-                    Non-Custodial
-                  </div>
-                </div>
-              </div>
+  {/* Badge 3: PROTOCOL */}
+  <div className="col-span-2 sm:col-span-1 px-3 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-emerald-500/30 transition flex items-center gap-2.5 sm:gap-3 min-w-0">
+    <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+      <ShieldCheck className="w-4 h-4" />
+    </div>
+    <div className="min-w-0">
+      <div className="text-[9px] sm:text-[10px] font-mono text-zinc-400 uppercase tracking-wider leading-tight">
+        PROTOCOL
+      </div>
+      <div className="text-[11px] sm:text-xs font-semibold text-white truncate">
+        Non-Custodial
+      </div>
+    </div>
+  </div>
+</div>
+          </div>
+
+        {/* Right Column: Interactive Smartphone Mockup */}
+<div className="lg:col-span-5 flex justify-center lg:justify-end">
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true }}
+    whileHover={{ y: -8, rotateY: -2, rotateX: 2 }}
+    transition={{ type: "spring", stiffness: 260, damping: 22 }}
+    style={{ transformStyle: "preserve-3d" }}
+    className="relative w-full max-w-[295px] sm:max-w-[315px] select-none group"
+  >
+    {/* Ambient Backlight Glow */}
+    <div className="absolute -inset-2 rounded-[52px] bg-gradient-to-tr from-cyan-500/20 via-emerald-500/10 to-blue-500/20 blur-2xl opacity-75 group-hover:opacity-100 transition duration-500 pointer-events-none" />
+
+    {/* Hardware Side Buttons (Left: Action + Volume) */}
+    <div className="absolute -left-[3px] top-24 w-[3px] h-6 bg-zinc-700 rounded-l-sm" />
+    <div className="absolute -left-[3px] top-34 w-[3px] h-10 bg-zinc-700 rounded-l-sm" />
+    <div className="absolute -left-[3px] top-46 w-[3px] h-10 bg-zinc-700 rounded-l-sm" />
+    {/* Hardware Side Button (Right: Power) */}
+    <div className="absolute -right-[3px] top-36 w-[3px] h-14 bg-zinc-700 rounded-r-sm" />
+
+    {/* Outer Titanium Metallic Frame */}
+    <div className="relative rounded-[46px] p-[3px] bg-gradient-to-b from-zinc-600 via-zinc-800 to-zinc-700 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.95)]">
+      {/* Inner Black Glass Bezel */}
+      <div className="relative rounded-[43px] bg-[#05070b] p-3 border-[4px] border-black overflow-hidden">
+        {/* Subtle Glass Screen Reflection */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.06] z-20" />
+
+        {/* iOS Status Bar + Morphing Dynamic Island */}
+        <div className="relative z-10 flex items-center justify-between text-[10px] font-semibold text-zinc-300 px-2 pt-0.5 mb-3">
+          <span className="tracking-tight">9:41</span>
+
+          {/* Dynamic Island */}
+          <motion.div
+            layout
+            transition={{ type: "spring", stiffness: 400, damping: 28 }}
+            className={`h-5 bg-black rounded-full border border-white/10 flex items-center justify-between px-2 shadow-inner ${
+              phoneWithdrawStatus !== "idle" ? "w-32" : "w-24"
+            }`}
+          >
+            {phoneWithdrawStatus === "processing" ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="flex items-center gap-1.5 w-full justify-center text-[8px] font-mono text-cyan-300"
+              >
+                <RefreshCw className="w-2.5 h-2.5 animate-spin text-cyan-400" />
+                <span>Base Tx...</span>
+              </motion.div>
+            ) : phoneWithdrawStatus === "claimed" ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="flex items-center gap-1 w-full justify-center text-[8px] font-mono text-emerald-400"
+              >
+                <Check className="w-2.5 h-2.5" />
+                <span>USDC Sent</span>
+              </motion.div>
+            ) : (
+              <>
+                <div className="w-2 h-2 rounded-full bg-zinc-900 border border-zinc-700/60" />
+                <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(6,182,212,0.9)]" />
+              </>
+            )}
+          </motion.div>
+
+          {/* Signal & Battery */}
+          <div className="flex items-center gap-1 text-zinc-300">
+            <Wifi className="w-3 h-3" />
+            <div className="w-4 h-2 rounded-[3px] border border-zinc-400/70 p-[1px] flex items-center">
+              <div className="w-full h-full bg-emerald-400 rounded-[1px]" />
             </div>
           </div>
+        </div>
 
-          {/* Right Column: Interactive Smartphone Mockup */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <motion.div
-              whileHover={{ y: -6, scale: 1.02 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="relative w-full max-w-[285px] sm:max-w-[305px] rounded-[38px] border-[5px] border-zinc-800 bg-[#07090e] p-3.5 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(6,182,212,0.22)] select-none"
-            >
-              {/* Dynamic Island / Notch */}
-              <div className="w-24 h-4 bg-zinc-800/90 rounded-full mx-auto mb-3 flex items-center justify-end px-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(6,182,212,0.8)]" />
-              </div>
+        {/* App Sub-Header */}
+        <div className="flex items-center justify-between px-1 mb-2.5">
+          <span className="text-[10px] font-mono text-zinc-500">
+            payseal.fi/escrow
+          </span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-[9px] font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping inline-block" />
+            <span>Live Demo</span>
+          </span>
+        </div>
 
-              {/* Status Header inside phone */}
-              <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400 px-1 mb-2.5">
-                <span>9:41</span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[9px]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping inline-block" />
-                  <span>Interactive Preview</span>
-                </span>
-              </div>
+        {/* Interactive Milestone Filter Tabs with Sliding Pill */}
+        <div className="relative flex rounded-xl bg-white/[0.04] p-1 border border-white/10 mb-2.5">
+          {(["all", "m1", "m2"] as const).map((tab) => {
+            const isActive = activePhoneTab === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => handleManualTabChange(tab)}
+                className={`relative flex-1 py-1.5 rounded-lg text-[9px] font-medium transition-colors cursor-pointer z-10 ${
+                  isActive ? "text-cyan-200" : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="phoneTabActivePill"
+                    transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                    className="absolute inset-0 rounded-lg bg-cyan-500/20 border border-cyan-500/40 shadow-[0_0_12px_rgba(6,182,212,0.2)] -z-10"
+                  />
+                )}
+                {tab === "all"
+                  ? "All ($8.3k)"
+                  : tab === "m1"
+                    ? "M1 ($3.5k)"
+                    : "M2 ($4.8k)"}
+              </button>
+            );
+          })}
+        </div>
 
-              {/* Interactive Milestone Filter Tabs on Phone */}
-              <div className="flex rounded-xl bg-white/[0.04] p-1 border border-white/5 mb-2.5">
-                {(["all", "m1", "m2"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => handleManualTabChange(tab)}
-                    className={`flex-1 py-1 rounded-lg text-[9px] font-medium transition cursor-pointer ${
-                      activePhoneTab === tab
-                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 shadow-sm"
-                        : "text-zinc-400 hover:text-white"
-                    }`}
-                  >
-                    {tab === "all"
-                      ? "All ($8.3k)"
-                      : tab === "m1"
-                        ? "M1 ($3.5k)"
-                        : "M2 ($4.8k)"}
-                  </button>
-                ))}
-              </div>
-
-              {/* Balance Card with Live Interactive Payout Button */}
-              <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3 space-y-2 mb-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-400">
-                    {activePhoneTab === "all"
-                      ? "Total Available Escrow"
-                      : activePhoneTab === "m1"
-                        ? "Milestone #1 Escrow"
-                        : "Milestone #2 Escrow"}
-                  </span>
-                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    +98.5% Net
-                  </span>
-                </div>
-
-                <div className="text-xl font-bold font-mono text-white tracking-tight flex items-baseline justify-between">
-                  <span className="inline-flex items-center gap-1.5">
-                    <TokenUSDC variant="branded" size={18} />
-                    <span>
-                      {phoneWithdrawStatus === "claimed"
-                        ? "$0.00"
-                        : activePhoneTab === "all"
-                          ? "$8,350.00"
-                          : activePhoneTab === "m1"
-                            ? "$3,500.00"
-                            : "$4,850.00"}
-                    </span>
-                  </span>
-                  {phoneWithdrawStatus === "claimed" && (
-                    <span className="text-[10px] font-sans font-medium text-emerald-400">
-                      ✓ Settled
-                    </span>
-                  )}
-                </div>
-
-                {/* Interactive Clickable Withdraw Button styled like floating button */}
-                <button
-                  type="button"
-                  onClick={handlePhoneWithdraw}
-                  disabled={phoneWithdrawStatus === "processing"}
-                  className="group w-full cursor-pointer rounded-full bg-[#0D0D0D] p-[3.5px] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] select-none block"
-                  style={{ boxShadow: FLOATING_OUTER_BEZEL_SHADOW }}
-                >
-                  <span
-                    className={`flex w-full h-9 justify-center items-center gap-1.5 rounded-full px-3 text-white text-[11px] font-medium transition-[filter] duration-200 ${
-                      phoneWithdrawStatus === "claimed"
-                        ? "bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600"
-                        : phoneWithdrawStatus === "processing"
-                          ? "bg-gradient-to-r from-[#077A65]/80 via-[#098C76]/80 to-[#0A8884]/80"
-                          : "bg-gradient-to-r from-[#077A65] via-[#098C76] to-[#0A8884] group-hover:brightness-110"
-                    }`}
-                    style={{ boxShadow: FLOATING_CYAN_PILL_INSET_SHADOW }}
-                  >
-                    {phoneWithdrawStatus === "processing" ? (
-                      <>
-                        <RefreshCw className="w-3 h-3 animate-spin text-cyan-200" />
-                        <span>Settling on Base...</span>
-                      </>
-                    ) : phoneWithdrawStatus === "claimed" ? (
-                      <span
-                        className="inline-flex items-center gap-1.5"
-                        onClick={handleResetPhone}
-                      >
-                        <Check className="w-3.5 h-3.5 text-white" />
-                        <span>Payout Claimed (Reset)</span>
-                      </span>
-                    ) : (
-                      <>
-                        <span>Tap to Test Withdraw</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </>
-                    )}
-                  </span>
-                </button>
-              </div>
-
-              {/* Mini Stats Grid */}
-              <div className="grid grid-cols-2 gap-2 mb-2.5 text-[10px]">
-                <div className="rounded-xl bg-white/[0.03] border border-white/5 p-2">
-                  <div className="text-zinc-500 text-[9px]">Total Earned</div>
-                  <div className="font-semibold text-white mt-0.5">
-                    $24,000.00
-                  </div>
-                </div>
-                <div className="rounded-xl bg-white/[0.03] border border-white/5 p-2">
-                  <div className="text-zinc-500 text-[9px]">Fee Savings</div>
-                  <div className="font-semibold text-cyan-400 mt-0.5">
-                    $4,440.00
-                  </div>
-                </div>
-              </div>
-
-              {/* Active Milestone Status Box */}
-              <div className="rounded-xl bg-white/[0.03] border border-white/5 p-2.5 flex items-center justify-between text-[10px]">
-                <div>
-                  <div className="font-medium text-white text-[11px]">
-                    {activePhoneTab === "m1"
-                      ? "Milestone #1 Approved"
-                      : "Milestone #2 Locked"}
-                  </div>
-                  <div className="text-zinc-400 text-[9px]">
-                    7-Day Safety Hatch Active
-                  </div>
-                </div>
-                <span className="text-cyan-400 font-mono text-[11px] inline-flex items-center gap-1">
-                  <TokenUSDC variant="branded" size={13} />
-                  <span>
-                    {activePhoneTab === "m1" ? "3,500 USDC" : "4,850 USDC"}
-                  </span>
-                </span>
-              </div>
-            </motion.div>
+        {/* Balance Card with Animated Number & Interactive Payout Button */}
+        <div className="rounded-2xl bg-gradient-to-b from-white/[0.06] to-white/[0.02] border border-white/10 p-3 space-y-2.5 mb-2.5 shadow-inner">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] text-zinc-400">
+              {activePhoneTab === "all"
+                ? "Total Available Escrow"
+                : activePhoneTab === "m1"
+                  ? "Milestone #1 Escrow"
+                  : "Milestone #2 Escrow"}
+            </span>
+            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              +98.5% Net
+            </span>
           </div>
+
+          <div className="text-xl font-bold font-mono text-white tracking-tight flex items-center justify-between h-7">
+            <span className="inline-flex items-center gap-1.5">
+              <TokenUSDC variant="branded" size={19} />
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={`${activePhoneTab}-${phoneWithdrawStatus}`}
+                  initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {phoneWithdrawStatus === "claimed"
+                    ? "$0.00"
+                    : activePhoneTab === "all"
+                      ? "$8,350.00"
+                      : activePhoneTab === "m1"
+                        ? "$3,500.00"
+                        : "$4,850.00"}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+
+            <AnimatePresence>
+              {phoneWithdrawStatus === "claimed" && (
+                <motion.span
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.7 }}
+                  className="text-[10px] font-sans font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/25"
+                >
+                  ✓ Settled
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Interactive Clickable Withdraw Button */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.96 }}
+            onClick={handlePhoneWithdraw}
+            disabled={phoneWithdrawStatus === "processing"}
+            className="group/btn w-full cursor-pointer rounded-full bg-[#0D0D0D] p-[3.5px] transition-all duration-300 hover:scale-[1.015] select-none block"
+            style={{ boxShadow: FLOATING_OUTER_BEZEL_SHADOW }}
+          >
+            <span
+              className={`flex w-full h-9 justify-center items-center gap-1.5 rounded-full px-3 text-white text-[11px] font-medium transition-all duration-300 ${
+                phoneWithdrawStatus === "claimed"
+                  ? "bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600"
+                  : phoneWithdrawStatus === "processing"
+                    ? "bg-gradient-to-r from-[#077A65]/80 via-[#098C76]/80 to-[#0A8884]/80"
+                    : "bg-gradient-to-r from-[#077A65] via-[#098C76] to-[#0A8884] group-hover/btn:brightness-110"
+              }`}
+              style={{ boxShadow: FLOATING_CYAN_PILL_INSET_SHADOW }}
+            >
+              {phoneWithdrawStatus === "processing" ? (
+                <>
+                  <RefreshCw className="w-3 h-3 animate-spin text-cyan-200" />
+                  <span>Settling on Base...</span>
+                </>
+              ) : phoneWithdrawStatus === "claimed" ? (
+                <span
+                  className="inline-flex items-center gap-1.5"
+                  onClick={handleResetPhone}
+                >
+                  <Check className="w-3.5 h-3.5 text-white" />
+                  <span>Payout Claimed (Reset)</span>
+                </span>
+              ) : (
+                <>
+                  <span>Tap to Test Withdraw</span>
+                  <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+                </>
+              )}
+            </span>
+          </motion.button>
+        </div>
+
+        {/* Mini Stats Grid */}
+        <div className="grid grid-cols-2 gap-2 mb-2.5 text-[10px]">
+          <div className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5">
+            <div className="text-zinc-500 text-[9px]">Total Earned</div>
+            <div className="font-semibold font-mono text-white mt-0.5">
+              $24,000.00
+            </div>
+          </div>
+          <div className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5">
+            <div className="text-zinc-500 text-[9px]">Fee Savings</div>
+            <div className="font-semibold font-mono text-cyan-400 mt-0.5">
+              $4,440.00
+            </div>
+          </div>
+        </div>
+
+        {/* Active Milestone Status Box */}
+        <motion.div
+          key={activePhoneTab}
+          initial={{ opacity: 0.6, y: 3 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+          className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 flex items-center justify-between text-[10px]"
+        >
+          <div>
+            <div className="font-medium text-white text-[11px]">
+              {activePhoneTab === "m1"
+                ? "Milestone #1 Approved"
+                : "Milestone #2 Locked"}
+            </div>
+            <div className="text-zinc-400 text-[9px]">
+              7-Day Safety Hatch Active
+            </div>
+          </div>
+          <span className="text-cyan-400 font-mono text-[11px] inline-flex items-center gap-1 bg-cyan-500/10 px-2 py-1 rounded-lg border border-cyan-500/20">
+            <TokenUSDC variant="branded" size={13} />
+            <span>
+              {activePhoneTab === "m1" ? "3,500 USDC" : "4,850 USDC"}
+            </span>
+          </span>
+        </motion.div>
+
+        {/* iOS Bottom Home Indicator */}
+        <div className="w-24 h-1 bg-white/30 rounded-full mx-auto mt-3.5" />
+      </div>
+    </div>
+  </motion.div>
+</div>
         </div>
       </div>
 
