@@ -1109,39 +1109,49 @@ export function DashboardPage() {
         </div>
       </header>
 
-      {/* Mobile Nav Tabs */}
-      <div className="md:hidden bg-[#0b0d13] border-b border-white/10 px-4 py-2 overflow-x-auto">
-        <div className="flex items-center gap-2 min-w-max">
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-3 pt-1 pointer-events-none"
+      >
+        <div className="pointer-events-auto mx-auto max-w-md rounded-2xl bg-[#0b0d13]/92 backdrop-blur-2xl border border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.75)] grid grid-cols-5 gap-1 p-1.5">
           {(
             [
-              { id: 'projects', label: 'Projects' },
-              { id: 'invoices', label: 'Invoices' },
-              { id: 'wallet', label: 'Wallet' },
-              { id: 'transactions', label: 'Transactions' },
-              { id: 'disputes', label: 'Disputes' },
+              { id: 'projects', label: 'Projects', icon: Lock },
+              { id: 'invoices', label: 'Invoices', icon: FileText },
+              { id: 'wallet', label: 'Wallet', icon: Wallet },
+              { id: 'transactions', label: 'Activity', icon: Clock },
+              { id: 'disputes', label: 'Disputes', icon: Scale },
             ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                navigate({ to: `/${tab.id}` });
-                setSelectedProjectId(null);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium ${
-                activeNav === tab.id && !isNotificationsOpen
-                  ? 'bg-white text-black font-semibold'
-                  : 'bg-[#151822] text-zinc-400'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeNav === tab.id && !isNotificationsOpen;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  navigate({ to: `/${tab.id}` });
+                  setSelectedProjectId(null);
+                }}
+                className={`flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition cursor-pointer ${
+                  isActive
+                    ? 'bg-white text-black font-semibold shadow-sm'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="text-[10px] leading-none truncate max-w-full">
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </nav>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-8 py-5 sm:py-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-8 pt-5 pb-24 md:py-10">
         {isTabLoading ? (
           renderMenuSkeleton()
         ) : isNotificationsOpen ? (

@@ -405,82 +405,144 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile Slide-In Drawer */}
         <AnimatePresence>
           {mobileOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="lg:hidden border-t border-white/10 bg-obsidian/95 backdrop-blur-xl overflow-hidden"
-            >
-              <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1 text-sm">
-                <a
-                  href="/#how-it-works"
-                  onClick={() => setMobileOpen(false)}
-                  className="px-3 py-2 rounded-lg text-zinc-300 hover:text-white transition"
-                >
-                  Protocol
-                </a>
-                {env.isConnected && (
-                  <Link
-                    to="/projects"
-                    onClick={() => setMobileOpen(false)}
-                    className={`px-3 py-2 rounded-lg transition ${
-                      pathname.startsWith('/projects')
-                        ? 'text-white font-semibold'
-                        : 'text-zinc-300 hover:text-white'
-                    }`}
-                  >
-                    Dashboard
-                  </Link>
-                )}
-                <Link
-                  to="/create"
-                  onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2 rounded-lg transition ${
-                    pathname.startsWith('/create')
-                      ? 'text-white font-semibold'
-                      : 'text-zinc-300 hover:text-white'
-                  }`}
-                >
-                  Create Escrow
-                </Link>
-                {firstProjectHash && (
-                  <Link
-                    to="/escrow/$hash"
-                    params={{ hash: firstProjectHash }}
-                    onClick={() => setMobileOpen(false)}
-                    className={`px-3 py-2 rounded-lg transition ${
-                      pathname.startsWith('/escrow')
-                        ? 'text-white font-semibold'
-                        : 'text-zinc-300 hover:text-white'
-                    }`}
-                  >
-                    Project Room
-                  </Link>
-                )}
-                <a
-                  href="/#faq"
-                  onClick={() => setMobileOpen(false)}
-                  className="px-3 py-2 rounded-lg text-zinc-300 hover:text-white transition"
-                >
-                  Resources &amp; FAQ
-                </a>
-                <Link
-                  to="/blog"
-                  onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2 rounded-lg transition ${
-                    pathname.startsWith('/blog')
-                      ? 'text-white font-semibold'
-                      : 'text-zinc-300 hover:text-white'
-                  }`}
-                >
-                  Blog
-                </Link>
-              </div>
-            </motion.div>
+            <div className="fixed inset-0 z-50 lg:hidden">
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                onClick={() => setMobileOpen(false)}
+                className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+              />
+
+              {/* Slide-in Panel (Right to Left) */}
+              <motion.aside
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+                className="fixed top-0 right-0 bottom-0 w-[82%] max-w-[320px] bg-[#080a0f]/95 backdrop-blur-2xl border-l border-white/10 shadow-[-20px_0_50px_rgba(0,0,0,0.7)] flex flex-col justify-between p-5 overflow-y-auto"
+              >
+                <div className="space-y-6">
+                  {/* Drawer Header */}
+                  <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                    <Link
+                      to="/"
+                      onClick={() => {
+                        setClickedSection(null);
+                        setMobileOpen(false);
+                      }}
+                      className="flex items-center gap-2.5"
+                    >
+                      <img
+                        src="/payseal-logo.png"
+                        alt="Payseal.Fi logo"
+                        className="w-6 h-6 rotate-90 object-contain"
+                      />
+                      <span className="font-semibold tracking-tight text-white text-base">
+                        Payseal.Fi
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setMobileOpen(false)}
+                      aria-label="Close navigation menu"
+                      className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Navigation Links */}
+                  <nav className="flex flex-col gap-1.5 text-sm">
+                    <a
+                      href="/#how-it-works"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
+                    >
+                      <Lock className="w-4 h-4 text-blue-400 shrink-0" />
+                      <span>Protocol</span>
+                    </a>
+                    {env.isConnected && (
+                      <Link
+                        to="/projects"
+                        onClick={() => setMobileOpen(false)}
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                          pathname.startsWith('/projects')
+                            ? 'bg-white/10 text-white font-semibold'
+                            : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <Wallet className="w-4 h-4 text-cyan-400 shrink-0" />
+                        <span>Dashboard</span>
+                      </Link>
+                    )}
+                    <Link
+                      to="/create"
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                        pathname.startsWith('/create')
+                          ? 'bg-white/10 text-white font-semibold'
+                          : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span>Create Escrow</span>
+                    </Link>
+                    {firstProjectHash && (
+                      <Link
+                        to="/escrow/$hash"
+                        params={{ hash: firstProjectHash }}
+                        onClick={() => setMobileOpen(false)}
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                          pathname.startsWith('/escrow')
+                            ? 'bg-white/10 text-white font-semibold'
+                            : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <ShieldCheck className="w-4 h-4 text-teal-400 shrink-0" />
+                        <span>Project Room</span>
+                      </Link>
+                    )}
+                    <a
+                      href="/#faq"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
+                    >
+                      <HelpCircle className="w-4 h-4 text-blue-400 shrink-0" />
+                      <span>Resources &amp; FAQ</span>
+                    </a>
+                    <Link
+                      to="/blog"
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                        pathname.startsWith('/blog')
+                          ? 'bg-white/10 text-white font-semibold'
+                          : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      <MessageSquareQuote className="w-4 h-4 text-purple-400 shrink-0" />
+                      <span>Blog</span>
+                    </Link>
+                  </nav>
+                </div>
+
+                {/* Drawer Footer */}
+                <div className="pt-4 border-t border-white/10 space-y-3">
+                  <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07] text-xs">
+                    <span className="text-zinc-400 flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      Base Sepolia
+                    </span>
+                    <span className="font-mono text-[11px] text-zinc-500">Testnet</span>
+                  </div>
+                </div>
+              </motion.aside>
+            </div>
           )}
         </AnimatePresence>
       </header>

@@ -524,6 +524,9 @@ export function LandingPage() {
     number | null
   >(null);
   const [isPaysealBoosted, setIsPaysealBoosted] = useState<boolean>(false);
+  const [mobileCompareTarget, setMobileCompareTarget] = useState<
+    "upwork" | "fiverr" | "paper"
+  >("upwork");
   const [testimonialFilter, setTestimonialFilter] =
     useState<TestimonialFilter>("all");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
@@ -1526,7 +1529,62 @@ export function LandingPage() {
           </h2>
         </div>
 
-        <div className="overflow-x-auto md:overflow-visible py-4 px-1">
+        {/* Mobile Comparison View (Clean 2-Column Card, Zero Horizontal Cut-off) */}
+        <div className="md:hidden space-y-4">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-surface/90 border border-white/10">
+            {(
+              [
+                { key: "upwork", label: "vs Upwork" },
+                { key: "fiverr", label: "vs Fiverr" },
+                { key: "paper", label: "vs Paper" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setMobileCompareTarget(opt.key)}
+                className={`py-2 px-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                  mobileCompareTarget === opt.key
+                    ? "bg-white text-black shadow-sm"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-surface/80 backdrop-blur-xl overflow-hidden divide-y divide-white/10">
+            <div className="grid grid-cols-2 text-xs font-semibold bg-white/[0.03]">
+              <div className="p-3.5 text-emerald-400 border-r border-white/10 text-center bg-emerald-500/10">
+                Payseal.Fi
+              </div>
+              <div className="p-3.5 text-zinc-300 text-center capitalize">
+                {mobileCompareTarget === "paper"
+                  ? "Paper contracts"
+                  : mobileCompareTarget}
+              </div>
+            </div>
+
+            {COMPARISON_ROWS.map((row) => (
+              <div key={row.feature} className="p-3.5 space-y-2">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                  {row.feature}
+                </div>
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-white font-medium">
+                    {row.payseal}
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-zinc-400">
+                    {row[mobileCompareTarget]}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="hidden md:block overflow-x-auto md:overflow-visible py-4 px-1">
           <div
             onMouseLeave={() => {
               setHoveredComparisonRow(null);
@@ -2823,8 +2881,8 @@ export function LandingPage() {
             </div>
 
             {/* Badges: NETWORK Base Sepolia, SETTLEMENT USDC & USDT, PROTOCOL */}
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <div className="px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-cyan-500/30 transition flex items-center gap-3">
+            <div className="pt-2 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+              <div className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-cyan-500/30 transition flex items-center gap-2.5 sm:gap-3">
                 <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0">
                   <NetworkSepolia variant="branded" size={24} />
                 </div>
@@ -2838,7 +2896,7 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-blue-500/30 transition flex items-center gap-3">
+              <div className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-blue-500/30 transition flex items-center gap-2.5 sm:gap-3">
                 <div className="flex items-center -space-x-1.5 shrink-0">
                   <TokenUSDC variant="branded" size={24} />
                   <TokenUSDT variant="branded" size={24} />
@@ -2853,7 +2911,7 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-emerald-500/30 transition flex items-center gap-3">
+              <div className="col-span-2 sm:col-span-1 px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-emerald-500/30 transition flex items-center gap-2.5 sm:gap-3">
                 <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
