@@ -9,31 +9,70 @@ export function AboutPage() {
           Built to remove trust friction from remote &amp; Web3 work.
         </h1>
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-          Payseal.Fi started from a simple problem faced by freelancers, builders, and clients
-          working across borders: either the client pays upfront and risks unfinished work, or the
-          freelancer delivers first and risks not getting paid — while traditional platforms charge
-          up to 15–20% just to sit in the middle.
+          Payseal.Fi began with a frustration familiar to almost every independent builder,
+          designer, auditor, and client working across borders: traditional work agreements still
+          rely on blind trust or expensive middlemen. Either a client sends funds upfront and
+          hopes the work is delivered on time, or a contractor delivers weeks of effort and hopes
+          the invoice gets paid without delays.
+        </p>
+        <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+          Centralized freelance marketplaces tried to solve this by holding funds themselves — but
+          in return they charge 10% to 20% in platform fees, enforce slow withdrawal rails, and
+          can freeze accounts with little transparency. We knew there had to be a cleaner, fairer
+          foundation built natively on open Web3 rails.
         </p>
       </header>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-white">Our Purpose</h2>
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-          Instead of relying on centralized custody or blind trust, Payseal.Fi lets both sides lock
-          project funds directly inside non-custodial milestone smart contracts on Base. Every
-          deliverable, approval, and invoice is backed by cryptographic EIP-191 signatures — giving
-          freelancers certainty that funds are reserved, and giving clients full control before
-          releasing each milestone.
+          Our mission is to make milestone-based collaboration effortless, verifiable, and
+          non-custodial. Instead of trusting a company to hold project funds, Payseal.Fi lets both
+          parties lock stablecoins directly inside deterministic smart contract vaults on Base.
+          Neither Payseal.Fi nor any third party can touch or redirect your balance.
+        </p>
+        <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+          By pairing on-chain escrow locks with human-readable invoices and EIP-191 wallet
+          signatures, every stage of a project — from kickoff and deliverable submission to final
+          payout — becomes a clear, auditable record that both sides can verify independently.
         </p>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-white">What We Stand For</h2>
+        <h2 className="text-lg font-semibold text-white">Designed for Both Sides of the Table</h2>
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-          Work agreements should be transparent, fair, and borderless. Whether it is a smart
-          contract audit, product design sprint, or full-stack build, settlement in USDC and USDT
-          happens directly between wallets with clear rules, a 7-day safety hatch, and neutral
-          arbitration only when truly needed.
+          For <span className="text-white font-medium">clients and teams</span>, Payseal.Fi breaks
+          large engagements into structured milestones with clear deadlines and deliverables. Funds
+          are only released once you review and approve the submitted work — eliminating the risk
+          of paying in full before seeing results.
+        </p>
+        <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+          For <span className="text-white font-medium">freelancers and contributors</span>, you
+          never start work wondering if the budget actually exists. You can verify that the
+          milestone is funded on-chain before writing a single line of code, and rely on our
+          built-in 7-day safety hatch so silent or unresponsive clients cannot leave completed
+          deliverables stuck forever.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-white">Why On-Chain &amp; EIP-191</h2>
+        <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+          Speed and low cost matter just as much as security. Settling in USDC and USDT on Base
+          keeps transaction fees to fractions of a cent while preserving full Ethereum-grade
+          verifiability. Every approval, deliverable hash, and dispute resolution is backed by
+          EIP-191 signatures directly from the participating wallets — no passwords, no custodial
+          accounts, and no hidden gatekeepers.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-white">Looking Ahead</h2>
+        <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+          We believe the future of internet work is borderless, permissionless, and settled in
+          programmable stablecoins. Payseal.Fi is being built step by step as the everyday
+          agreement, invoicing, and escrow layer for solo builders, product studios, and
+          decentralized teams around the world.
         </p>
       </section>
     </article>
