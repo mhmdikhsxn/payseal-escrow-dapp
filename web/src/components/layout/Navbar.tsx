@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -45,6 +46,15 @@ export function Navbar() {
       setClickedSection(null);
     }
   }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
 
   const activeTopKey: TopNavKey = pathname.startsWith('/projects')
     ? 'dashboard'
@@ -418,158 +428,162 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Slide-In Drawer (Outside header so backdrop-blur doesn't trap fixed/z-index) */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="fixed inset-0 z-[9999] lg:hidden">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
-            />
+      {/* Mobile Slide-In Drawer rendered via Portal into document.body so it sits above everything */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {mobileOpen && (
+              <div className="fixed inset-0 z-[99999] lg:hidden">
+                {/* Backdrop */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.22 }}
+                  onClick={() => setMobileOpen(false)}
+                  className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+                />
 
-            {/* Slide-in Panel (Left Side, Column, Absolute Top) */}
-            <motion.aside
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="absolute top-0 left-0 bottom-0 w-[82%] max-w-[320px] bg-[#080a0f]/98 backdrop-blur-2xl border-r border-white/10 shadow-[20px_0_50px_rgba(0,0,0,0.8)] flex flex-col justify-between p-5 overflow-y-auto"
-            >
-              <div className="space-y-6">
-                {/* Drawer Header */}
-                <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <Link
-                    to="/"
-                    onClick={() => {
-                      setClickedSection(null);
-                      setMobileOpen(false);
-                    }}
-                    className="flex items-center gap-2.5"
-                  >
-                    <img
-                      src="/payseal-logo.png"
-                      alt="Payseal.Fi logo"
-                      className="w-6 h-6 rotate-90 object-contain"
-                    />
-                    <span className="font-semibold tracking-tight text-white text-base">
-                      Payseal.Fi
-                    </span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setMobileOpen(false)}
-                    aria-label="Close navigation menu"
-                    className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
+                {/* Slide-in Panel (Left Side, Full Height, Column, Topmost Layer) */}
+                <motion.aside
+                  initial={{ x: '-100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '-100%' }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+                  className="fixed top-0 left-0 h-[100dvh] w-[82vw] max-w-[320px] bg-[#080a0f] border-r border-white/10 shadow-[20px_0_50px_rgba(0,0,0,0.85)] flex flex-col justify-between p-5 overflow-y-auto z-10"
+                >
+                  <div className="space-y-6">
+                    {/* Drawer Header */}
+                    <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                      <Link
+                        to="/"
+                        onClick={() => {
+                          setClickedSection(null);
+                          setMobileOpen(false);
+                        }}
+                        className="flex items-center gap-2.5"
+                      >
+                        <img
+                          src="/payseal-logo.png"
+                          alt="Payseal.Fi logo"
+                          className="w-6 h-6 rotate-90 object-contain"
+                        />
+                        <span className="font-semibold tracking-tight text-white text-base">
+                          Payseal.Fi
+                        </span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setMobileOpen(false)}
+                        aria-label="Close navigation menu"
+                        className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
 
-                {/* Navigation Links */}
-                <nav className="flex flex-col gap-1.5 text-sm">
-                  <a
-                    href="/#how-it-works"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
-                  >
-                    <Lock className="w-4 h-4 text-blue-400 shrink-0" />
-                    <span>Protocol</span>
-                  </a>
-                  {env.isConnected && (
-                    <Link
-                      to="/projects"
-                      onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
-                        pathname.startsWith('/projects')
-                          ? 'bg-white/10 text-white font-semibold'
-                          : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      <Wallet className="w-4 h-4 text-cyan-400 shrink-0" />
-                      <span>Dashboard</span>
-                    </Link>
-                  )}
-                  <Link
-                    to="/create"
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
-                      pathname.startsWith('/create')
-                        ? 'bg-white/10 text-white font-semibold'
-                        : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
-                    }`}
-                  >
-                    <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Create Escrow</span>
-                  </Link>
-                  {firstProjectHash && (
-                    <Link
-                      to="/escrow/$hash"
-                      params={{ hash: firstProjectHash }}
-                      onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
-                        pathname.startsWith('/escrow')
-                          ? 'bg-white/10 text-white font-semibold'
-                          : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      <ShieldCheck className="w-4 h-4 text-teal-400 shrink-0" />
-                      <span>Project Room</span>
-                    </Link>
-                  )}
-                  <a
-                    href="/#faq"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
-                  >
-                    <HelpCircle className="w-4 h-4 text-blue-400 shrink-0" />
-                    <span>Resources &amp; FAQ</span>
-                  </a>
-                  <Link
-                    to="/blog"
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
-                      pathname.startsWith('/blog')
-                        ? 'bg-white/10 text-white font-semibold'
-                        : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
-                    }`}
-                  >
-                    <MessageSquareQuote className="w-4 h-4 text-purple-400 shrink-0" />
-                    <span>Blog</span>
-                  </Link>
-                  <Link
-                    to="/about"
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
-                      pathname.startsWith('/about')
-                        ? 'bg-white/10 text-white font-semibold'
-                        : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
-                    }`}
-                  >
-                    <FileCode2 className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <span>About</span>
-                  </Link>
-                </nav>
+                    {/* Navigation Links */}
+                    <nav className="flex flex-col gap-1.5 text-sm">
+                      <a
+                        href="/#how-it-works"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
+                      >
+                        <Lock className="w-4 h-4 text-blue-400 shrink-0" />
+                        <span>Protocol</span>
+                      </a>
+                      {env.isConnected && (
+                        <Link
+                          to="/projects"
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                            pathname.startsWith('/projects')
+                              ? 'bg-white/10 text-white font-semibold'
+                              : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                          }`}
+                        >
+                          <Wallet className="w-4 h-4 text-cyan-400 shrink-0" />
+                          <span>Dashboard</span>
+                        </Link>
+                      )}
+                      <Link
+                        to="/create"
+                        onClick={() => setMobileOpen(false)}
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                          pathname.startsWith('/create')
+                            ? 'bg-white/10 text-white font-semibold'
+                            : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>Create Escrow</span>
+                      </Link>
+                      {firstProjectHash && (
+                        <Link
+                          to="/escrow/$hash"
+                          params={{ hash: firstProjectHash }}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                            pathname.startsWith('/escrow')
+                              ? 'bg-white/10 text-white font-semibold'
+                              : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                          }`}
+                        >
+                          <ShieldCheck className="w-4 h-4 text-teal-400 shrink-0" />
+                          <span>Project Room</span>
+                        </Link>
+                      )}
+                      <a
+                        href="/#faq"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
+                      >
+                        <HelpCircle className="w-4 h-4 text-blue-400 shrink-0" />
+                        <span>Resources &amp; FAQ</span>
+                      </a>
+                      <Link
+                        to="/blog"
+                        onClick={() => setMobileOpen(false)}
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                          pathname.startsWith('/blog')
+                            ? 'bg-white/10 text-white font-semibold'
+                            : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <MessageSquareQuote className="w-4 h-4 text-purple-400 shrink-0" />
+                        <span>Blog</span>
+                      </Link>
+                      <Link
+                        to="/about"
+                        onClick={() => setMobileOpen(false)}
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                          pathname.startsWith('/about')
+                            ? 'bg-white/10 text-white font-semibold'
+                            : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <FileCode2 className="w-4 h-4 text-cyan-400 shrink-0" />
+                        <span>About</span>
+                      </Link>
+                    </nav>
+                  </div>
+
+                  {/* Drawer Footer */}
+                  <div className="pt-4 border-t border-white/10 space-y-3">
+                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07] text-xs">
+                      <span className="text-zinc-400 flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                        Base Sepolia
+                      </span>
+                      <span className="font-mono text-[11px] text-zinc-500">Testnet</span>
+                    </div>
+                  </div>
+                </motion.aside>
               </div>
-
-              {/* Drawer Footer */}
-              <div className="pt-4 border-t border-white/10 space-y-3">
-                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07] text-xs">
-                  <span className="text-zinc-400 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    Base Sepolia
-                  </span>
-                  <span className="font-mono text-[11px] text-zinc-500">Testnet</span>
-                </div>
-              </div>
-            </motion.aside>
-          </div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </>
   );
 }
