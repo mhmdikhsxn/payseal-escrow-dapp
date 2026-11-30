@@ -1,15 +1,10 @@
 import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, BookOpen, Clock, X } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { ArrowUpRight, BookOpen, Clock } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-interface BlogArticle {
+export interface BlogArticle {
   slug: string;
   category: 'Protocol Design' | 'Security' | 'Guides';
   title: string;
@@ -19,7 +14,7 @@ interface BlogArticle {
   sections: Array<{ heading: string; body: string }>;
 }
 
-const ARTICLES: BlogArticle[] = [
+export const BLOG_ARTICLES: BlogArticle[] = [
   {
     slug: 'seven-day-safety-hatch',
     category: 'Protocol Design',
@@ -106,12 +101,11 @@ type CategoryFilter = 'All' | BlogArticle['category'];
 
 export function BlogPage() {
   const [category, setCategory] = useState<CategoryFilter>('All');
-  const [selectedArticle, setSelectedArticle] = useState<BlogArticle | null>(null);
 
   const filtered =
     category === 'All'
-      ? ARTICLES
-      : ARTICLES.filter((a) => a.category === category);
+      ? BLOG_ARTICLES
+      : BLOG_ARTICLES.filter((a) => a.category === category);
 
   return (
     <motion.section
@@ -150,11 +144,11 @@ export function BlogPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filtered.map((article) => (
-          <button
+          <Link
             key={article.slug}
-            type="button"
-            onClick={() => setSelectedArticle(article)}
-            className="text-left glass-card rounded-2xl p-6 hover:border-white/25 transition group flex flex-col justify-between gap-5 cursor-pointer"
+            to="/blog/$slug"
+            params={{ slug: article.slug }}
+            className="text-left glass-card rounded-2xl p-6 hover:border-white/25 transition group flex flex-col justify-between gap-5"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
@@ -183,62 +177,9 @@ export function BlogPage() {
                 <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
-
-      {/* Article Reader Dialog */}
-      <Dialog
-        open={selectedArticle !== null}
-        onOpenChange={(open) => !open && setSelectedArticle(null)}
-      >
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-          {selectedArticle && (
-            <div className="space-y-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 text-[11px] font-mono">
-                    <span className="text-blue-400 uppercase tracking-wider">
-                      {selectedArticle.category}
-                    </span>
-                    <span className="text-zinc-600">•</span>
-                    <span className="text-zinc-400">
-                      {selectedArticle.readTime}
-                    </span>
-                  </div>
-                  <DialogTitle className="text-xl leading-snug">
-                    {selectedArticle.title}
-                  </DialogTitle>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedArticle(null)}
-                  className="text-zinc-400 hover:text-white shrink-0 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <DialogDescription className="text-sm text-zinc-300 leading-relaxed border-b border-white/10 pb-4">
-                {selectedArticle.excerpt}
-              </DialogDescription>
-
-              <div className="space-y-5">
-                {selectedArticle.sections.map((sec) => (
-                  <div key={sec.heading} className="space-y-1.5">
-                    <h3 className="text-sm font-semibold text-white">
-                      {sec.heading}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                      {sec.body}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </motion.section>
   );
 }
