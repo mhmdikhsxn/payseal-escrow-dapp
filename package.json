@@ -1,0 +1,26 @@
+{
+  "name": "pactflow-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PactFlow / Payseal.Fi — Decentralized Milestone Escrow on Base Sepolia",
+  "workspaces": [
+    "contracts",
+    "packages/shared",
+    "api",
+    "web"
+  ],
+  "scripts": {
+    "contracts:compile": "npm --workspace=contracts run compile",
+    "contracts:test": "npm --workspace=contracts run test",
+    "build:shared": "npm --workspace=packages/shared run build",
+    "dev:api": "npm --workspace=api run dev",
+    "dev:web": "npm --workspace=web run dev",
+    "build:api": "npm --workspace=api run build",
+    "build:web": "npm --workspace=web run build",
+    "test:api": "npm --workspace=api run test",
+    "typecheck": "npm --workspace=packages/shared run typecheck && npm --workspace=api run typecheck && npm --workspace=web run typecheck"
+  },
+  "dependencies": {
+    "foundryup": "^0.0.0"
+  }
+}

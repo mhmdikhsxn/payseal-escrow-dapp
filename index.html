@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PactFlow — Decentralized Milestone Escrow (Base Sepolia Demo)</title>
+
+  <!-- Fonts: Outfit, Cormorant Garamond, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050505',
+            surface: '#111111',
+            elevated: '#18181b',
+            baseblue: '#0052FF',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #050505;
+      color: #f4f4f5;
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Editorial Noise Overlay */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Ambient Background Glow */
+    .bg-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(0, 82, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.08), transparent 42%);
+      opacity: 0;
+      animation: bgFadeIn 0.45s ease-out forwards;
+    }
+
+    @keyframes bgFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Staggered Top-to-Bottom Text Reveal after Background */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(-16px);
+      animation: revealDown 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .delay-1 { animation-delay: 260ms; }
+    .delay-2 { animation-delay: 390ms; }
+    .delay-3 { animation-delay: 520ms; }
+    .delay-4 { animation-delay: 650ms; }
+
+    @keyframes revealDown {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: rgba(17, 17, 17, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* 3D Offset Hover Shimmer Primary Button */
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      color: #050505;
+      font-weight: 600;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 0 rgba(0, 82, 255, 0.9);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translate(0, 0);
+      box-shadow: 1px 1px 0 0 rgba(0, 82, 255, 0.9);
+    }
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(0, 82, 255, 0.2), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s ease;
+    }
+    .btn-primary:hover::after {
+      left: 140%;
+    }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0052FF;
+      cursor: pointer;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-600 selection:text-white">
+  <div class="bg-ambient"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- Auto Network Switch Banner (Hidden when on Base Sepolia) -->
+  <div id="networkBanner" class="hidden relative z-50 bg-amber-500/15 border-b border-amber-500/30 px-4 py-2.5 text-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-amber-200">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span>Wallet terhubung ke <strong>Ethereum Mainnet (Chain ID 1)</strong>. PactFlow berjalan di <strong>Base Sepolia (Chain ID 84532)</strong>.</span>
+      </div>
+      <button onclick="switchNetwork()" class="px-3 py-1 rounded-md bg-amber-400 text-obsidian font-semibold text-xs hover:bg-amber-300 transition">
+        Switch to Base Sepolia
+      </button>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-obsidian/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-6">
+        <button onclick="navigate('landing')" class="flex items-center gap-2.5 group">
+         
+          <div class="text-left">
+            <div class="font-semibold tracking-tight text-white leading-none">Payseal.Fi</div>
+            <div class="text-[10px] font-mono text-zinc-400 mt-0.5 flex items-center gap-1">
+             
+              <span id="netLabel">Trustless Escrow</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Primary Navigation -->
+        <nav class="hidden md:flex items-center gap-1 text-sm">
+          <button onclick="navigate('landing')" data-nav="landing" class="nav-link px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white transition">Overview</button>
+          <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-link px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white transition">Dashboard</button>
+          <button onclick="navigate('create')" data-nav="create" class="nav-link px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white transition">Create Escrow</button>
+          <button onclick="openDemoProject()" data-nav="room" class="nav-link px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white transition">Project Room</button>
+        </nav>
+      </div>
+
+      <!-- Right Controls: Faucet, Role Switcher, Network Sim -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Mint Faucet Button -->
+        <button onclick="mintFaucet()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 text-xs font-medium transition">
+          <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+          <span>Mint 5,000 mUSDC</span>
+        </button>
+
+        <!-- Simulated Wrong Network Toggle (for demoing banner) -->
+        <button onclick="toggleWrongNetwork()" title="Simulasikan ganti jaringan salah" class="p-1.5 rounded-lg border border-white/10 text-zinc-400 hover:text-white hover:border-white/25 transition">
+          <i data-lucide="wifi" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Role Wallet Selector (Demo Mode) -->
+        <div class="flex items-center gap-2 bg-surface border border-white/10 rounded-xl px-2.5 py-1">
+          <select id="roleSelect" onchange="switchRole(this.value)" class="bg-transparent text-xs font-medium text-white outline-none cursor-pointer pr-1">
+            <option value="client" class="bg-surface">Role: Client</option>
+            <option value="freelancer" class="bg-surface">Role: Freelancer</option>
+            <option value="arbiter" class="bg-surface">Role: Arbiter</option>
+          </select>
+          <div class="h-4 w-px bg-white/10"></div>
+          <div class="text-right leading-tight">
+            <div id="navBalance" class="text-xs font-mono font-semibold text-white">12,500 mUSDC</div>
+            <div id="navAddress" class="text-[10px] font-mono text-zinc-400">0x71C...9A2B</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Strip -->
+    <div class="md:hidden border-t border-white/5 px-4 py-2 flex items-center justify-between gap-2 text-xs overflow-x-auto">
+      <div class="flex items-center gap-1">
+        <button onclick="navigate('landing')" data-nav="landing" class="nav-link px-2.5 py-1 rounded-md text-zinc-400">Overview</button>
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-link px-2.5 py-1 rounded-md text-zinc-400">Dashboard</button>
+        <button onclick="navigate('create')" data-nav="create" class="nav-link px-2.5 py-1 rounded-md text-zinc-400">Create</button>
+        <button onclick="openDemoProject()" data-nav="room" class="nav-link px-2.5 py-1 rounded-md text-zinc-400">Room</button>
+      </div>
+      <button onclick="mintFaucet()" class="shrink-0 px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">+5k mUSDC</button>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main id="appRoot" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 min-h-[calc(100vh-8rem)]">
+    <!-- Rendered dynamically via JS -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-white/10 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-zinc-300">PactFlow v1.0</span>
+        <span>•</span>
+        <span>Interactive Demo Mode (Simulated Base Sepolia RPC &amp; Contract State)</span>
+      </div>
+      <div class="font-mono flex items-center gap-4">
+        <span>MockUSDC: 0x4E8a...1C09</span>
+        <span>MilestoneEscrow: 0x9F2d...7B41</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Container -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modalContent" class="glass-card rounded-2xl max-w-lg w-full p-6 border border-white/15 shadow-2xl">
+      <!-- Dynamic Modal HTML -->
+    </div>
+  </div>
+
+  <!-- Transaction Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SIMULATED ON-CHAIN & OFF-CHAIN CONFIG + INITIAL STATE
+    // =========================================================================
+    const CONTRACT_CONFIG = {
+      chainId: 84532,
+      chainName: 'Base Sepolia',
+      explorerBase: 'https://sepolia.basescan.org',
+      mockUsdcAddress: '0x4E8a3910cB5F7e42D6A0eB1980A4410b9A7e1C09',
+      escrowAddress: '0x9F2d8812aE04c9B50E1a94C21509eF7712bA7B41',
+      defaultArbiter: '0x3A9f80C12E45b17D884209aC5501E6D2094B881C'
+    };
+
+    const WALLETS = {
+      client: {
+        role: 'client',
+        label: 'Client',
+        address: '0x71C4e209B8a41F50D22E90118b73A64012dF9A2B',
+        balance: 12500, // mUSDC
+      },
+      freelancer: {
+        role: 'freelancer',
+        label: 'Freelancer',
+        address: '0x88B2a914F0d72E31C60A4125E9810bC3471E4F10',
+        balance: 1850,
+      },
+      arbiter: {
+        role: 'arbiter',
+        label: 'Arbiter',
+        address: CONTRACT_CONFIG.defaultArbiter,
+        balance: 600,
+      }
+    };
+
+    let state = {
+      view: 'landing', // 'landing' | 'dashboard' | 'create' | 'room'
+      activeRole: 'client',
+      isCorrectNetwork: true,
+      dashboardFilter: 'all',
+      activeProjectId: 101,
+      nextProjectId: 103,
+      wizardStep: 1,
+      wizardDraft: {
+        title: '',
+        category: 'Web3 Development',
+        description: '',
+        freelancer: WALLETS.freelancer.address,
+        arbiter: CONTRACT_CONFIG.defaultArbiter,
+        arbiterFeeBps: 200, // 2%
+        milestones: [
+          { title: 'Architecture & Smart Contract Core', amount: 1500, deadline: '2026-12-10', scope: 'Foundry setup, MilestoneEscrow.sol & unit tests >90%.' },
+          { title: 'Frontend Integration & Mainnet/Testnet Launch', amount: 1500, deadline: '2026-12-22', scope: 'Next.js + Wagmi dashboard deployed on Vercel.' }
+        ]
+      },
+      projects: [
+        {
+          id: 101,
+          title: 'DeFi Analytics Terminal & Wallet Indexer',
+          category: 'Full-Stack Web3',
+          description: 'Membangun dashboard analitik on-chain berbasis Next.js, Viem, dan Ponder untuk melacak TVL serta riwayat transaksi protokol di jaringan Base.',
+          client: WALLETS.client.address,
+          freelancer: WALLETS.freelancer.address,
+          arbiter: WALLETS.arbiter.address,
+          arbiterFeeBps: 200,
+          status: 'Active', // Created | Active | Completed | Cancelled
+          approvedAllowance: 4500,
+          totalAmount: 4500,
+          fundedAmount: 4500,
+          releasedAmount: 1500,
+          metadataHash: '0x8a9c4b1e20f76d3c5a1892e40b712a34c9e8d7f61029a8b7c6d5e4f3a2b1c0d9',
+          milestones: [
+            {
+              index: 0,
+              title: 'UI/UX Wireframe & Design System',
+              scope: 'Figma design system dark editorial mode, komponen responsif mobile & desktop.',
+              amount: 1500,
+              deadline: '2026-11-20',
+              status: 'Approved', // Pending | Submitted | Approved | Disputed | Refunded
+              submittedAt: Date.now() - 10 * 86400000,
+              deliverableUrl: 'https://figma.com/file/pactflow-analytics-v1',
+              deliverableNotes: 'Seluruh komponen design system dan prototype interaktif sudah disetujui.',
+              deliverableHash: '0x3b7e...91a4'
+            },
+            {
+              index: 1,
+              title: 'Smart Contract Indexer & RPC Layer',
+              scope: 'Implementasi Ponder indexer, multicall RPC, dan integrasi Wagmi v2.',
+              amount: 1800,
+              deadline: '2026-12-03',
+              status: 'Submitted',
+              submittedAt: Date.now() - 2 * 86400000, // 2 hari lalu (bisa disimulasikan +7 hari)
+              deliverableUrl: 'https://github.com/pactflow-demo/indexer-v1/pull/14',
+              deliverableNotes: 'PR #14 siap review. Latency query kurang dari 120ms, unit test lolos 100%.',
+              deliverableHash: '0x91f0...4c28'
+            },
+            {
+              index: 2,
+              title: 'Production Deployment & Security QA',
+              scope: 'Deploy Vercel, verifikasi kontrak di Basescan, dan audit Slither bersih.',
+              amount: 1200,
+              deadline: '2026-12-15',
+              status: 'Pending',
+              submittedAt: null,
+              deliverableUrl: '',
+              deliverableNotes: '',
+              deliverableHash: ''
+            }
+          ],
+          activities: [
+            { event: 'MilestoneSubmitted', actor: 'Freelancer', detail: 'Submit Milestone #2 (Smart Contract Indexer)', hash: '0x7c14f8a290b341e58d21a90c4f82e1d3b9a07c14', time: '2 hari lalu' },
+            { event: 'MilestoneApproved', actor: 'Client', detail: 'Approve & rilis 1,500 mUSDC untuk Milestone #1', hash: '0x5e29a1b04c83d712f6a40b91c8e2d4f0a1b5e29a', time: '8 hari lalu' },
+            { event: 'ProjectFunded', actor: 'Client', detail: 'Mengunci 4,500 mUSDC ke MilestoneEscrow', hash: '0x2d81c4e9f01a6b73d5e2c890a4f1b7d2c3e2d81c', time: '14 hari lalu' },
+            { event: 'ProjectCreated', actor: 'Client', detail: 'Inisialisasi kontrak 3 milestone (Arbiter Fee 2%)', hash: '0x1a09b7c4d2e8f501a3b6c9d2e5f8a1b4c7d1a09b', time: '14 hari lalu' }
+          ]
+        },
+        {
+          id: 102,
+          title: 'Smart Contract Security Audit — RWA Vault',
+          category: 'Security Audit',
+          description: 'Review kode Solidity ERC-4626, pengujian fuzzing Foundry, serta laporan mitigasi celah Reentrancy dan Oracle Manipulation.',
+          client: WALLETS.client.address,
+          freelancer: WALLETS.freelancer.address,
+          arbiter: WALLETS.arbiter.address,
+          arbiterFeeBps: 250,
+          status: 'Created',
+          approvedAllowance: 0,
+          totalAmount: 2400,
+          fundedAmount: 0,
+          releasedAmount: 0,
+          metadataHash: '0x4f12c9a0e3b76d15f8a20c4e9b17d3a5c8e0f2b4d6a8c0e2f4b6d8a0c2e4f6b8',
+          milestones: [
+            {
+              index: 0,
+              title: 'Static Analysis & Initial Findings Report',
+              scope: 'Slither, Aderyn, dan identifikasi kerentanan High/Medium.',
+              amount: 1200,
+              deadline: '2026-12-08',
+              status: 'Pending',
+              submittedAt: null,
+              deliverableUrl: '',
+              deliverableNotes: '',
+              deliverableHash: ''
+            },
+            {
+              index: 1,
+              title: 'Fix Verification & Final Public Audit PDF',
+              scope: 'Verifikasi perbaikan PR dan publikasi laporan audit final.',
+              amount: 1200,
+              deadline: '2026-12-18',
+              status: 'Pending',
+              submittedAt: null,
+              deliverableUrl: '',
+              deliverableNotes: '',
+              deliverableHash: ''
+            }
+          ],
+          activities: [
+            { event: 'ProjectCreated', actor: 'Client', detail: 'Menunggu Client melakukan Approve & Lock 2,400 mUSDC', hash: '0x9a42e7c1b80d3f56a1c9e4b2d7f0a3c6e9b9a42e', time: '5 jam lalu' }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. UTILITY HELPERS
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shortAddr(addr) {
+      if (!addr || addr.length < 10) return addr || '-';
+      return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+    }
+
+    function fmtUSDC(num) {
+      return Number(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function randomHash() {
+      const hex = '0123456789abcdef';
+      let out = '0x';
+      for (let i = 0; i < 40; i++) out += hex[Math.floor(Math.random() * 16)];
+      return out;
+    }
+
+    function getActiveWallet() {
+      return WALLETS[state.activeRole];
+    }
+
+    function getProject(id) {
+      return state.projects.find(p => p.id === id) || state.projects[0];
+    }
+
+    function copyText(text, label = 'Alamat') {
+      navigator.clipboard?.writeText(text);
+      showSimpleToast(`${label} berhasil disalin ke clipboard.`, 'info');
+    }
+
+    function checkNetworkGuard() {
+      if (!state.isCorrectNetwork) {
+        showSimpleToast('Transaksi diblokir: Pindah jaringan ke Base Sepolia terlebih dahulu.', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // 3. TRANSACTION TOAST LIFECYCLE SIMULATOR
+    // =========================================================================
+    function showSimpleToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'border-red-500/40 bg-red-950/90 text-red-100'
+        : 'border-white/15 bg-elevated/95 text-zinc-100';
+      el.className = `pointer-events-auto rounded-xl border p-3.5 text-xs shadow-2xl backdrop-blur-md transition-all duration-300 ${colors}`;
+      el.innerHTML = `<div class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-red-400' : 'bg-blue-400'}"></span><span>${esc(msg)}</span></div>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function simulateTx(actionLabel, onConfirmed) {
+      if (!checkNetworkGuard()) return;
+
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const txHash = randomHash();
+      toast.className = 'pointer-events-auto rounded-xl border border-white/15 bg-elevated/95 p-4 text-xs shadow-2xl backdrop-blur-md transition-all duration-300';
+
+      const renderStage = (stage) => {
+        if (stage === 1) {
+          toast.innerHTML = `
+            <div class="flex items-start gap-3">
+              <div class="w-4 h-4 mt-0.5 rounded-full border-2 border-amber-400 border-t-transparent animate-spin shrink-0"></div>
+              <div>
+                <div class="font-semibold text-white">Waiting for Signature...</div>
+                <div class="text-zinc-400 mt-0.5">${esc(actionLabel)}</div>
+              </div>
+            </div>`;
+        } else if (stage === 2) {
+          toast.innerHTML = `
+            <div class="flex items-start gap-3">
+              <div class="w-4 h-4 mt-0.5 rounded-full border-2 border-blue-400 border-t-transparent animate-spin shrink-0"></div>
+              <div>
+                <div class="font-semibold text-blue-300">Confirming on Base Sepolia...</div>
+                <div class="text-zinc-400 font-mono mt-0.5">${shortAddr(txHash)}</div>
+              </div>
+            </div>`;
+        } else if (stage === 3) {
+          toast.className = 'pointer-events-auto rounded-xl border border-emerald-500/40 bg-emerald-950/90 p-4 text-xs shadow-2xl backdrop-blur-md transition-all duration-300';
+          toast.innerHTML = `
+            <div class="flex items-start gap-3">
+              <div class="w-4 h-4 mt-0.5 rounded-full bg-emerald-500 text-obsidian flex items-center justify-center font-bold shrink-0">✓</div>
+              <div class="flex-1">
+                <div class="font-semibold text-emerald-200">Transaction Confirmed</div>
+                <div class="text-emerald-100/80 mt-0.5">${esc(actionLabel)}</div>
+                <a href="${CONTRACT_CONFIG.explorerBase}/tx/${txHash}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-emerald-300 underline mt-1 font-mono">
+                  View on Basescan ↗
+                </a>
+              </div>
+            </div>`;
+        }
+      };
+
+      renderStage(1);
+      container.appendChild(toast);
+
+      setTimeout(() => renderStage(2), 550);
+      setTimeout(() => {
+        onConfirmed(txHash);
+        renderStage(3);
+        updateHeader();
+        renderApp();
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 350);
+        }, 3800);
+      }, 1350);
+    }
+
+    // =========================================================================
+    // 4. GLOBAL ACTIONS (NAV, ROLE, FAUCET, NETWORK)
+    // =========================================================================
+    function navigate(view) {
+      state.view = view;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function openDemoProject(projectId) {
+      if (projectId) state.activeProjectId = projectId;
+      state.view = 'room';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function switchRole(role) {
+      state.activeRole = role;
+      updateHeader();
+      renderApp();
+      showSimpleToast(`Beralih wallet aktif ke ${WALLETS[role].label} (${shortAddr(WALLETS[role].address)})`);
+    }
+
+    function mintFaucet() {
+      const wallet = getActiveWallet();
+      simulateTx(`faucet() → Mint 5,000 mUSDC ke ${wallet.label}`, () => {
+        wallet.balance += 5000;
+      });
+    }
+
+    function toggleWrongNetwork() {
+      state.isCorrectNetwork = !state.isCorrectNetwork;
+      updateHeader();
+    }
+
+    function switchNetwork() {
+      state.isCorrectNetwork = true;
+      updateHeader();
+      showSimpleToast('Berhasil beralih ke jaringan Base Sepolia (84532).');
+    }
+
+    function updateHeader() {
+      const w = getActiveWallet();
+      document.getElementById('navBalance').textContent = `${fmtUSDC(w.balance)} mUSDC`;
+      document.getElementById('navAddress').textContent = shortAddr(w.address);
+      document.getElementById('roleSelect').value = state.activeRole;
+
+      const banner = document.getElementById('networkBanner');
+      const netDot = document.getElementById('netDot');
+      const netLabel = document.getElementById('netLabel');
+      if (state.isCorrectNetwork) {
+        banner.classList.add('hidden');
+        netDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block';
+        netLabel.textContent = 'Base Sepolia';
+      } else {
+        banner.classList.remove('hidden');
+        netDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 inline-block animate-pulse';
+        netLabel.textContent = 'Wrong Network';
+      }
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const active = btn.dataset.nav === state.view;
+        btn.className = active
+          ? 'nav-link px-3 py-1.5 rounded-lg bg-white/10 text-white font-medium transition'
+          : 'nav-link px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white transition';
+      });
+    }
+
+    // =========================================================================
+    // 5. SMART CONTRACT ACTION SIMULATIONS
+    // =========================================================================
+    function handleApproveUSDC(projectId) {
+      const project = getProject(projectId);
+      simulateTx(`MockUSDC.approve(Escrow, ${fmtUSDC(project.totalAmount)} mUSDC)`, (hash) => {
+        project.approvedAllowance = project.totalAmount;
+        project.activities.unshift({
+          event: 'ERC20Approved',
+          actor: 'Client',
+          detail: `Approve allowance ${fmtUSDC(project.totalAmount)} mUSDC untuk kontrak Escrow`,
+          hash,
+          time: 'Baru saja'
+        });
+      });
+    }
+
+    function handleFundProject(projectId) {
+      const project = getProject(projectId);
+      const clientWallet = WALLETS.client;
+      if (clientWallet.balance < project.totalAmount) {
+        showSimpleToast('Saldo mUSDC Client tidak cukup! Klik tombol "Mint 5,000 mUSDC" di Navbar.', 'error');
+        return;
+      }
+      simulateTx(`fundProject(#${project.id}) → Lock ${fmtUSDC(project.totalAmount)} mUSDC`, (hash) => {
+        clientWallet.balance -= project.totalAmount;
+        project.fundedAmount = project.totalAmount;
+        project.status = 'Active';
+        project.activities.unshift({
+          event: 'ProjectFunded',
+          actor: 'Client',
+          detail: `Mengunci ${fmtUSDC(project.totalAmount)} mUSDC ke smart contract`,
+          hash,
+          time: 'Baru saja'
+        });
+      });
+    }
+
+    function handleCancelProject(projectId) {
+      const project = getProject(projectId);
+      simulateTx(`cancelUnfundedProject(#${project.id})`, (hash) => {
+        project.status = 'Cancelled';
+        project.activities.unshift({
+          event: 'ProjectCancelled',
+          actor: 'Client',
+          detail: 'Proyek dibatalkan sebelum didanai',
+          hash,
+          time: 'Baru saja'
+        });
+      });
+    }
+
+    function openSubmitModal(projectId, idx) {
+      const project = getProject(projectId);
+      const ms = project.milestones[idx];
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="text-xs font-mono text-blue-400 uppercase tracking-wider">Milestone #${idx + 1}</div>
+            <h3 class="text-lg font-semibold text-white mt-0.5">Submit Deliverable</h3>
+          </div>
+          <button onclick="closeModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <p class="text-xs text-zinc-400 mb-4">Tautan & catatan disimpan off-chain (Supabase), sementara <span class="font-mono text-zinc-200">keccak256(deliverableHash)</span> dikunci on-chain via <span class="font-mono text-zinc-200">submitMilestone()</span>.</p>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Deliverable URL (GitHub PR / Figma / Staging)</label>
+            <input id="delivUrl" type="url" value="https://github.com/pactflow-demo/repo/pull/28" class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Catatan Penyelesaian</label>
+            <textarea id="delivNotes" rows="3" class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 outline-none">Semua requirement milestone "${esc(ms.title)}" telah selesai dan lulus pengujian.</textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 mt-6">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300 hover:bg-white/5">Batal</button>
+          <button onclick="confirmSubmitDeliverable(${projectId}, ${idx})" class="btn-primary px-4 py-2 rounded-xl text-xs">Sign &amp; Submit On-Chain</button>
+        </div>
+      `);
+    }
+
+    function confirmSubmitDeliverable(projectId, idx) {
+      const url = document.getElementById('delivUrl').value.trim();
+      const notes = document.getElementById('delivNotes').value.trim();
+      if (!url) {
+        showSimpleToast('Deliverable URL wajib diisi.', 'error');
+        return;
+      }
+      closeModal();
+      const project = getProject(projectId);
+      const ms = project.milestones[idx];
+      simulateTx(`submitMilestone(#${project.id}, idx=${idx})`, (hash) => {
+        ms.status = 'Submitted';
+        ms.submittedAt = Date.now();
+        ms.deliverableUrl = url;
+        ms.deliverableNotes = notes;
+        ms.deliverableHash = shortAddr(randomHash());
+        project.activities.unshift({
+          event: 'MilestoneSubmitted',
+          actor: 'Freelancer',
+          detail: `Submit bukti kerja untuk Milestone #${idx + 1} (${ms.title})`,
+          hash,
+          time: 'Baru saja'
+        });
+      });
+    }
+
+    function checkAutoComplete(project) {
+      const allSettled = project.milestones.every(m => m.status === 'Approved' || m.status === 'Refunded');
+      if (allSettled) project.status = 'Completed';
+    }
+
+    function handleApproveMilestone(projectId, idx) {
+      const project = getProject(projectId);
+      const ms = project.milestones[idx];
+      simulateTx(`approveMilestone(#${project.id}, idx=${idx}) → Rilis ${fmtUSDC(ms.amount)} mUSDC`, (hash) => {
+        ms.status = 'Approved';
+        project.releasedAmount += ms.amount;
+        WALLETS.freelancer.balance += ms.amount;
+        checkAutoComplete(project);
+        project.activities.unshift({
+          event: 'MilestoneApproved',
+          actor: 'Client',
+          detail: `Dana ${fmtUSDC(ms.amount)} mUSDC dirilis otomatis ke wallet Freelancer`,
+          hash,
+          time: 'Baru saja'
+        });
+      });
+    }
+
+    function simulateTimePass(projectId, idx) {
+      const project = getProject(projectId);
+      const ms = project.milestones[idx];
+      ms.submittedAt = Date.now() - (8 * 86400000); // Mundurkan 8 hari
+      renderApp();
+      showSimpleToast('Simulasi waktu: 8 hari telah berlalu tanpa respon Client. Safety Hatch aktif!');
+    }
+
+    function handleClaimTimeout(projectId, idx) {
+      const project = getProject(projectId);
+      const ms = project.milestones[idx];
+      simulateTx(`claimTimeoutRelease(#${project.id}, idx=${idx}) → Auto-Release ${fmtUSDC(ms.amount)} mUSDC`, (hash) => {
+        ms.status = 'Approved';
+        project.releasedAmount += ms.amount;
+        WALLETS.freelancer.balance += ms.amount;
+        checkAutoComplete(project);
+        project.activities.unshift({
+          event: 'MilestoneAutoReleased',
+          actor: 'Freelancer',
+          detail: `Timeout 7 hari terlewati — ${fmtUSDC(ms.amount)} mUSDC cair via Safety Hatch`,
+          hash,
+          time: 'Baru saja'
+        });
+      });
+    }
+
+    function openDisputeModal(projectId, idx) {
+      const project = getProject(projectId);
+      const ms = project.milestones[idx];
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="text-xs font-mono text-red-400 uppercase tracking-wider">Freeze Milestone #${idx + 1}</div>
+            <h3 class="text-lg font-semibold text-white mt-0.5">Raise On-Chain Dispute</h3>
+          </div>
+          <button onclick="closeModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <p class="text-xs text-zinc-400 mb-4">Mengajukan sengketa akan membekukan dana <strong class="text-white">${fmtUSDC(ms.amount)} mUSDC</strong> dan menghentikan timer auto-release sampai Arbiter mengambil keputusan.</p>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Alasan Sengketa &amp; Bukti Pendukung</label>
+          <textarea id="disputeReason" rows="3" class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-red-500 outline-none" placeholder="Jelaskan ketidaksesuaian scope atau kendala pengerjaan..."></textarea>
+        </div>
+        <div class="flex justify-end gap-2 mt-6">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300 hover:bg-white/5">Batal</button>
+          <button onclick="confirmRaiseDispute(${projectId}, ${idx})" class="px-4 py-2 rounded-xl bg-red-500 text-white font-semibold text-xs hover:bg-red-400 transition">Lock Funds &amp; Raise Dispute</button>
+        </div>
+      `);
+    }
+
+    function confirmRaiseDispute(projectId, idx) {
+      const reason = document.getElementById('disputeReason').value.trim() || 'Ketidaksesuaian deliverable terhadap scope kontrak.';
+      closeModal();
+      const project = getProject(projectId);
+      const ms = project.milestones[idx];
+      const actor = getActiveWallet().label;
+      simulateTx(`raiseDispute(#${project.id}, idx=${idx})`, (hash) => {
+        ms.status = 'Disputed';
+        ms.disputeReason = reason;
+        ms.disputeRaisedBy = actor;
+        project.activities.unshift({
+          event: 'DisputeRaised',
+          actor,
+          detail: `Milestone #${idx + 1} dibekukan. Alasan: "${reason.slice(0, 60)}"`,
+          hash,
+          time: 'Baru saja'
+        });
+      });
+    }
+
+    function handleResolveDispute(projectId, idx) {
+      const project = getProject(projectId);
+      const ms = project.milestones[idx];
+      const clientPct = Number(document.getElementById(`arbiterSlider-${idx}`).value);
+      const note = document.getElementById(`arbiterNote-${idx}`)?.value.trim() || 'Keputusan proporsional berdasarkan bukti deliverable.';
+
+      const arbiterFee = Number(((ms.amount * project.arbiterFeeBps) / 10000).toFixed(2));
+      const distributable = ms.amount - arbiterFee;
+      const clientShare = Number(((distributable * clientPct) / 100).toFixed(2));
+      const freelancerShare = Number((distributable - clientShare).toFixed(2));
+
+      simulateTx(`resolveDispute(#${project.id}, idx=${idx}, clientBps=${clientPct * 100})`, (hash) => {
+        ms.status = 'Refunded';
+        ms.resolutionSummary = `Client ${clientPct}% (${fmtUSDC(clientShare)} mUSDC) • Freelancer ${100 - clientPct}% (${fmtUSDC(freelancerShare)} mUSDC) • Arbiter Fee ${fmtUSDC(arbiterFee)} mUSDC — "${note}"`;
+        WALLETS.arbiter.balance += arbiterFee;
+        WALLETS.client.balance += clientShare;
+        WALLETS.freelancer.balance += freelancerShare;
+        project.releasedAmount += ms.amount;
+        checkAutoComplete(project);
+        project.activities.unshift({
+          event: 'DisputeResolved',
+          actor: 'Arbiter',
+          detail: `Resolusi Milestone #${idx + 1}: Client ${fmtUSDC(clientShare)}, Freelancer ${fmtUSDC(freelancerShare)}, Fee ${fmtUSDC(arbiterFee)} mUSDC`,
+          hash,
+          time: 'Baru saja'
+        });
+      });
+    }
+
+    function updateArbiterPreview(idx, amount, feeBps, clientPct) {
+      const pct = Number(clientPct);
+      const arbiterFee = (amount * feeBps) / 10000;
+      const distributable = amount - arbiterFee;
+      const clientAmt = (distributable * pct) / 100;
+      const freelancerAmt = distributable - clientAmt;
+
+      document.getElementById(`splitLabel-${idx}`).textContent = `Client ${pct}% / Freelancer ${100 - pct}%`;
+      document.getElementById(`clientShare-${idx}`).textContent = `${fmtUSDC(clientAmt)} mUSDC`;
+      document.getElementById(`freelancerShare-${idx}`).textContent = `${fmtUSDC(freelancerAmt)} mUSDC`;
+      document.getElementById(`arbiterFee-${idx}`).textContent = `${fmtUSDC(arbiterFee)} mUSDC`;
+    }
+
+    // =========================================================================
+    // 6. MODAL HELPERS
+    // =========================================================================
+    function openModal(html) {
+      const overlay = document.getElementById('modalOverlay');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = html;
+      overlay.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. STATUS BADGE HELPER
+    // =========================================================================
+    function statusBadge(status) {
+      const map = {
+        Created: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
+        Active: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+        Completed: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        Cancelled: 'bg-red-500/15 text-red-300 border-red-500/30',
+        Pending: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
+        Submitted: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        Approved: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        Disputed: 'bg-red-500/15 text-red-300 border-red-500/30',
+        Refunded: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${map[status] || map.Pending}">${esc(status)}</span>`;
+    }
+
+    // =========================================================================
+    // 8. PAGE RENDERERS
+    // =========================================================================
+
+    // --- VIEW 1: LANDING PAGE ---
+    function renderLanding() {
+      const totalProjects = state.projects.length;
+      const totalLocked = state.projects.reduce((acc, p) => acc + Math.max(0, p.fundedAmount - p.releasedAmount), 0);
+      const totalReleased = state.projects.reduce((acc, p) => acc + p.releasedAmount, 0);
+
+      return `
+        <section class="pt-6 pb-16 sm:pt-12 sm:pb-20">
+          <div class="max-w-3xl">
+            <div class="reveal-item delay-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-zinc-300 mb-6">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+              <span>Live on Base Sepolia • 0% Protocol Fee MVP • ERC-20 SafeEscrow</span>
+            </div>
+
+            <h1 class="reveal-item delay-2 text-4xl sm:text-6xl font-semibold tracking-tight text-white leading-[1.08]">
+              Trustless Milestone Escrow,
+              <span class="font-serif italic font-normal text-zinc-300 block sm:inline">built for borderless work.</span>
+            </h1>
+
+            <p class="reveal-item delay-3 text-base sm:text-lg text-zinc-400 mt-6 max-w-2xl leading-relaxed">
+              Kunci pembayaran proyek menggunakan stablecoin <span class="text-white font-medium">USDC</span> di dalam smart contract. Dana cair otomatis per milestone begitu hasil kerja disetujui—lengkap dengan <span class="text-zinc-200">7-day timeout safety hatch</span> dan arbitrase on-chain.
+            </p>
+
+            <div class="reveal-item delay-4 flex flex-wrap items-center gap-3.5 mt-9">
+              <button onclick="navigate('dashboard')" class="btn-primary px-6 py-3 rounded-xl text-sm inline-flex items-center gap-2">
+                <span>Launch App</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="openDemoProject(101)" class="px-6 py-3 rounded-xl text-sm font-medium border border-white/15 bg-white/5 text-white hover:bg-white/10 transition inline-flex items-center gap-2">
+                <i data-lucide="play-circle" class="w-4 h-4 text-blue-400"></i>
+                <span>Explore Live Demo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live On-Chain Metrics Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-14">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono uppercase tracking-wider text-zinc-400">Total Proyek On-Chain</div>
+              <div class="text-3xl font-semibold text-white mt-2 font-mono">${totalProjects}</div>
+              <div class="text-xs text-zinc-500 mt-1">Single Manager Contract (Gas-optimized)</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono uppercase tracking-wider text-zinc-400">Total USDC Terkunci (TVL)</div>
+              <div class="text-3xl font-semibold text-blue-400 mt-2 font-mono">${fmtUSDC(totalLocked)} <span class="text-sm font-normal text-zinc-400">mUSDC</span></div>
+              <div class="text-xs text-zinc-500 mt-1">Dijaga ReentrancyGuard &amp; SafeERC20</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs font-mono uppercase tracking-wider text-zinc-400">Total Dana Tersalurkan</div>
+              <div class="text-3xl font-semibold text-emerald-400 mt-2 font-mono">${fmtUSDC(totalReleased)} <span class="text-sm font-normal text-zinc-400">mUSDC</span></div>
+              <div class="text-xs text-zinc-500 mt-1">Settlement instan ke wallet Freelancer</div>
+            </div>
+          </div>
+
+          <!-- 3-Step Visual Workflow -->
+          <div class="mt-20">
+            <div class="flex items-end justify-between mb-6">
+              <div>
+                <div class="text-xs font-mono uppercase tracking-wider text-blue-400">Hybrid Web3 + Web2 Flow</div>
+                <h2 class="text-2xl font-semibold text-white mt-1">Cara Kerja PactFlow</h2>
+              </div>
+              <span class="hidden sm:inline text-xs font-mono text-zinc-500">V2 Roadmap: ERC-4626 Yield-Bearing Escrow</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="glass-card rounded-2xl p-6 hover:border-white/20 transition">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center mb-4">
+                  <i data-lucide="lock" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs font-mono text-zinc-500 mb-1">01 / LOCK FUNDS</div>
+                <h3 class="text-base font-semibold text-white">Kunci Dana per Milestone</h3>
+                <p class="text-sm text-zinc-400 mt-2 leading-relaxed">Client membuat scope proyek, memecah nominal per tahap, lalu mengeksekusi <span class="font-mono text-zinc-300">Approve</span> &amp; <span class="font-mono text-zinc-300">fundProject()</span> dalam mUSDC.</p>
+              </div>
+
+              <div class="glass-card rounded-2xl p-6 hover:border-white/20 transition">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mb-4">
+                  <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs font-mono text-zinc-500 mb-1">02 / DELIVER WORK</div>
+                <h3 class="text-base font-semibold text-white">Submit Bukti &amp; Verifikasi Hash</h3>
+                <p class="text-sm text-zinc-400 mt-2 leading-relaxed">Freelancer melampirkan tautan deliverable. Hash bukti dikunci on-chain dan memulai jendela review 7 hari agar bebas drama ghosting.</p>
+              </div>
+
+              <div class="glass-card rounded-2xl p-6 hover:border-white/20 transition">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mb-4">
+                  <i data-lucide="zap" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs font-mono text-zinc-500 mb-1">03 / AUTO-RELEASE</div>
+                <h3 class="text-base font-semibold text-white">Pencairan Instan atau Arbitrase</h3>
+                <p class="text-sm text-zinc-400 mt-2 leading-relaxed">Begitu disetujui Client (atau lewat 7 hari), dana langsung masuk ke wallet Freelancer. Jika bersengketa, Arbiter membagi dana secara proporsional.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- VIEW 2: WORKSPACE DASHBOARD ---
+    function setDashboardFilter(filter) {
+      state.dashboardFilter = filter;
+      renderApp();
+    }
+
+    function renderDashboard() {
+      const activeAddr = getActiveWallet().address;
+      const filtered = state.projects.filter(p => {
+        if (state.dashboardFilter === 'client') return p.client === activeAddr;
+        if (state.dashboardFilter === 'freelancer') return p.freelancer === activeAddr;
+        if (state.dashboardFilter === 'arbiter') return p.arbiter === activeAddr;
+        return true;
+      });
+
+      const activeCount = state.projects.filter(p => p.status === 'Active').length;
+      const lockedTotal = state.projects.reduce((s, p) => s + Math.max(0, p.fundedAmount - p.releasedAmount), 0);
+      const releasedTotal = state.projects.reduce((s, p) => s + p.releasedAmount, 0);
+
+      const tabs = [
+        { id: 'all', label: 'All Projects' },
+        { id: 'client', label: 'As Client' },
+        { id: 'freelancer', label: 'As Freelancer' },
+        { id: 'arbiter', label: 'As Arbiter' }
+      ];
+
+      return `
+        <section class="space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-blue-400">Workspace Dashboard</div>
+              <h1 class="text-3xl font-semibold text-white mt-1">Escrow Portfolio</h1>
+              <p class="text-sm text-zinc-400 mt-1">Wallet aktif: <span class="font-mono text-zinc-200">${getActiveWallet().label} (${shortAddr(activeAddr)})</span></p>
+            </div>
+            <button onclick="navigate('create')" class="btn-primary px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Create New Escrow</span>
+            </button>
+          </div>
+
+          <!-- Summary KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs text-zinc-400">Active Escrows</div>
+              <div class="text-2xl font-mono font-semibold text-white mt-1.5">${activeCount}</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs text-zinc-400">Total Locked USDC</div>
+              <div class="text-2xl font-mono font-semibold text-blue-400 mt-1.5">${fmtUSDC(lockedTotal)} mUSDC</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="text-xs text-zinc-400">Total Released USDC</div>
+              <div class="text-2xl font-mono font-semibold text-emerald-400 mt-1.5">${fmtUSDC(releasedTotal)} mUSDC</div>
+            </div>
+          </div>
+
+          <!-- Role Filter Tabs -->
+          <div class="flex items-center gap-2 border-b border-white/10 pb-3 overflow-x-auto">
+            ${tabs.map(t => `
+              <button onclick="setDashboardFilter('${t.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${state.dashboardFilter === t.id ? 'bg-white text-obsidian' : 'text-zinc-400 hover:text-white hover:bg-white/5'}">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Project Cards -->
+          <div class="grid grid-cols-1 gap-4">
+            ${filtered.length === 0 ? `
+              <div class="glass-card rounded-2xl p-10 text-center text-zinc-400 text-sm">
+                Belum ada proyek escrow untuk peran ini. Ubah role di Navbar atau buat escrow baru.
+              </div>
+            ` : filtered.map(p => {
+              const paidCount = p.milestones.filter(m => m.status === 'Approved' || m.status === 'Refunded').length;
+              const pct = Math.round((paidCount / p.milestones.length) * 100);
+              const hasDispute = p.milestones.some(m => m.status === 'Disputed');
+              return `
+                <div onclick="openDemoProject(${p.id})" class="glass-card rounded-2xl p-6 hover:border-white/25 transition cursor-pointer group">
+                  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-mono text-zinc-500">#${p.id}</span>
+                        <span class="text-xs text-zinc-400 px-2 py-0.5 rounded bg-white/5">${esc(p.category)}</span>
+                        ${statusBadge(p.status)}
+                        ${hasDispute ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-red-500/20 text-red-300 border border-red-500/30"><i data-lucide="shield-alert" class="w-3 h-3"></i> Dispute Active</span>` : ''}
+                      </div>
+                      <h3 class="text-lg font-semibold text-white group-hover:text-blue-400 transition">${esc(p.title)}</h3>
+                      <p class="text-xs text-zinc-400 line-clamp-1">${esc(p.description)}</p>
+                    </div>
+
+                    <div class="flex items-center gap-6 shrink-0">
+                      <div class="text-right">
+                        <div class="text-xs text-zinc-500">Total Escrow</div>
+                        <div class="text-lg font-mono font-semibold text-white">${fmtUSDC(p.totalAmount)} <span class="text-xs text-zinc-400">mUSDC</span></div>
+                      </div>
+                      <i data-lucide="chevron-right" class="w-5 h-5 text-zinc-500 group-hover:text-white group-hover:translate-x-1 transition"></i>
+                    </div>
+                  </div>
+
+                  <div class="mt-5 pt-4 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 flex-1 max-w-md">
+                      <div class="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                      </div>
+                      <span class="text-xs font-mono text-zinc-300 shrink-0">${paidCount} / ${p.milestones.length} Milestones Settled</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-[11px] font-mono text-zinc-500">
+                      <span>Client: ${shortAddr(p.client)}</span>
+                      <span>Freelancer: ${shortAddr(p.freelancer)}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // --- VIEW 3: CREATE ESCROW WIZARD ---
+    function syncStep1() {
+      const d = state.wizardDraft;
+      const t = document.getElementById('wizTitle');
+      if (!t) return;
+      d.title = t.value;
+      d.category = document.getElementById('wizCategory').value;
+      d.description = document.getElementById('wizDesc').value;
+      d.freelancer = document.getElementById('wizFreelancer').value;
+      d.arbiter = document.getElementById('wizArbiter').value;
+      d.arbiterFeeBps = Math.round(Number(document.getElementById('wizFee').value || 2) * 100);
+    }
+
+    function syncStep2() {
+      const d = state.wizardDraft;
+      d.milestones = d.milestones.map((m, i) => ({
+        title: document.getElementById(`msTitle-${i}`)?.value ?? m.title,
+        amount: Number(document.getElementById(`msAmt-${i}`)?.value ?? m.amount),
+        deadline: document.getElementById(`msDate-${i}`)?.value ?? m.deadline,
+        scope: document.getElementById(`msScope-${i}`)?.value ?? m.scope
+      }));
+    }
+
+    function wizardGo(step) {
+      if (state.wizardStep === 1) syncStep1();
+      if (state.wizardStep === 2) syncStep2();
+
+      if (step === 2 && !state.wizardDraft.title.trim()) {
+        showSimpleToast('Judul proyek wajib diisi terlebih dahulu.', 'error');
+        return;
+      }
+      if (step === 3) {
+        const invalid = state.wizardDraft.milestones.some(m => !m.title.trim() || m.amount <= 0);
+        if (invalid || state.wizardDraft.milestones.length === 0) {
+          showSimpleToast('Pastikan setiap milestone punya judul dan nominal lebih dari 0 mUSDC.', 'error');
+          return;
+        }
+      }
+      state.wizardStep = step;
+      renderApp();
+    }
+
+    function useDefaultArbiter() {
+      syncStep1();
+      state.wizardDraft.arbiter = CONTRACT_CONFIG.defaultArbiter;
+      renderApp();
+      showSimpleToast('Alamat Default Demo Arbiter berhasil diterapkan.');
+    }
+
+    function addWizardMilestone() {
+      syncStep2();
+      state.wizardDraft.milestones.push({
+        title: `Milestone #${state.wizardDraft.milestones.length + 1}`,
+        amount: 500,
+        deadline: '2026-12-30',
+        scope: 'Deliverable sesuai spesifikasi tahap ini.'
+      });
+      renderApp();
+    }
+
+    function removeWizardMilestone(idx) {
+      syncStep2();
+      if (state.wizardDraft.milestones.length <= 1) {
+        showSimpleToast('Minimal harus ada 1 milestone.', 'error');
+        return;
+      }
+      state.wizardDraft.milestones.splice(idx, 1);
+      renderApp();
+    }
+
+    function deployNewEscrow() {
+      const d = state.wizardDraft;
+      const total = d.milestones.reduce((s, m) => s + Number(m.amount), 0);
+      const newId = state.nextProjectId;
+
+      simulateTx(`createProject(#${newId}) — ${fmtUSDC(total)} mUSDC (${d.milestones.length} Milestones)`, (hash) => {
+        const newProject = {
+          id: newId,
+          title: d.title.trim(),
+          category: d.category,
+          description: d.description.trim() || 'Proyek milestone escrow terverifikasi on-chain di Base Sepolia.',
+          client: WALLETS.client.address,
+          freelancer: d.freelancer.trim() || WALLETS.freelancer.address,
+          arbiter: d.arbiter.trim() || CONTRACT_CONFIG.defaultArbiter,
+          arbiterFeeBps: d.arbiterFeeBps,
+          status: 'Created',
+          approvedAllowance: 0,
+          totalAmount: total,
+          fundedAmount: 0,
+          releasedAmount: 0,
+          metadataHash: randomHash(),
+          milestones: d.milestones.map((m, idx) => ({
+            index: idx,
+            title: m.title.trim(),
+            scope: m.scope.trim(),
+            amount: Number(m.amount),
+            deadline: m.deadline,
+            status: 'Pending',
+            submittedAt: null,
+            deliverableUrl: '',
+            deliverableNotes: '',
+            deliverableHash: ''
+          })),
+          activities: [
+            {
+              event: 'ProjectCreated',
+              actor: 'Client',
+              detail: `Kontrak dibuat (${d.milestones.length} milestones, total ${fmtUSDC(total)} mUSDC). Metadata tersimpan dengan signature EIP-191.`,
+              hash,
+              time: 'Baru saja'
+            }
+          ]
+        };
+
+        state.projects.unshift(newProject);
+        state.nextProjectId++;
+        state.activeProjectId = newId;
+        state.wizardStep = 1;
+        state.wizardDraft.title = '';
+        state.wizardDraft.description = '';
+        state.activeRole = 'client';
+        state.view = 'room';
+      });
+    }
+
+    function renderCreateWizard() {
+      const d = state.wizardDraft;
+      const total = d.milestones.reduce((s, m) => s + Number(m.amount || 0), 0);
+      const steps = ['1. Parties & Scope', '2. Milestone Breakdown', '3. Review & Deploy'];
+
+      return `
+        <section class="max-w-3xl mx-auto space-y-8">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-blue-400">3-Step Escrow Builder</div>
+            <h1 class="text-3xl font-semibold text-white mt-1">Create New Escrow</h1>
+          </div>
+
+          <!-- Stepper -->
+          <div class="grid grid-cols-3 gap-2">
+            ${steps.map((label, i) => {
+              const num = i + 1;
+              const isCurrent = state.wizardStep === num;
+              const isDone = state.wizardStep > num;
+              return `
+                <div class="rounded-xl px-3.5 py-2.5 border text-xs font-medium flex items-center gap-2 ${isCurrent ? 'bg-white/10 border-white/30 text-white' : isDone ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-surface/60 border-white/5 text-zinc-500'}">
+                  <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono ${isDone ? 'bg-emerald-500 text-obsidian font-bold' : isCurrent ? 'bg-white text-obsidian font-bold' : 'bg-white/10'}">${isDone ? '✓' : num}</span>
+                  <span class="truncate">${label.split('. ')[1]}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 sm:p-8">
+            ${state.wizardStep === 1 ? `
+              <div class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs text-zinc-400 mb-1.5">Judul Proyek *</label>
+                    <input id="wizTitle" type="text" value="${esc(d.title)}" placeholder="Contoh: Landing Page & Smart Contract Staking" class="w-full rounded-xl bg-obsidian border border-white/10 px-4 py-2.5 text-sm text-white focus:border-blue-500 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-400 mb-1.5">Kategori</label>
+                    <select id="wizCategory" class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 outline-none">
+                      <option ${d.category === 'Web3 Development' ? 'selected' : ''}>Web3 Development</option>
+                      <option ${d.category === 'UI/UX Design' ? 'selected' : ''}>UI/UX Design</option>
+                      <option ${d.category === 'Security Audit' ? 'selected' : ''}>Security Audit</option>
+                      <option ${d.category === 'Full-Stack App' ? 'selected' : ''}>Full-Stack App</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1.5">Deskripsi Singkat &amp; Scope Umum</label>
+                  <textarea id="wizDesc" rows="3" placeholder="Jelaskan ekspektasi hasil akhir dan standar penerimaan..." class="w-full rounded-xl bg-obsidian border border-white/10 px-4 py-2.5 text-sm text-white focus:border-blue-500 outline-none">${esc(d.description)}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+                  <div>
+                    <label class="block text-xs text-zinc-400 mb-1.5">Wallet Freelancer (Penerima Dana)</label>
+                    <input id="wizFreelancer" type="text" value="${esc(d.freelancer)}" class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-xs font-mono text-white focus:border-blue-500 outline-none" />
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label class="text-xs text-zinc-400">Wallet Arbiter (Penengah Sengketa)</label>
+                      <button type="button" onclick="useDefaultArbiter()" class="text-[11px] text-blue-400 hover:underline">Use Default Demo Arbiter</button>
+                    </div>
+                    <input id="wizArbiter" type="text" value="${esc(d.arbiter)}" class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-xs font-mono text-white focus:border-blue-500 outline-none" />
+                  </div>
+                </div>
+
+                <div class="max-w-xs">
+                  <label class="block text-xs text-zinc-400 mb-1.5">Arbiter Fee (%) — Hanya dipotong jika terjadi Dispute</label>
+                  <input id="wizFee" type="number" min="0" max="10" step="0.5" value="${d.arbiterFeeBps / 100}" class="w-full rounded-xl bg-obsidian border border-white/10 px-4 py-2.5 text-sm font-mono text-white focus:border-blue-500 outline-none" />
+                </div>
+
+                <div class="flex justify-end pt-4">
+                  <button onclick="wizardGo(2)" class="btn-primary px-6 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+                    <span>Lanjut ke Milestones</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            ` : state.wizardStep === 2 ? `
+              <div class="space-y-5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h2 class="text-base font-semibold text-white">Rincian Milestone</h2>
+                    <p class="text-xs text-zinc-400">Dana akan dikunci sekaligus dan dicairkan bertahap sesuai persetujuan.</p>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[11px] text-zinc-400">Total Escrow</div>
+                    <div class="text-xl font-mono font-semibold text-blue-400">${fmtUSDC(total)} mUSDC</div>
+                  </div>
+                </div>
+
+                <div class="space-y-3">
+                  ${d.milestones.map((m, i) => `
+                    <div class="rounded-xl bg-obsidian/80 border border-white/10 p-4 space-y-3">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono text-zinc-400">MILESTONE #${i + 1}</span>
+                        <button onclick="removeWizardMilestone(${i})" class="text-xs text-red-400 hover:text-red-300 inline-flex items-center gap-1">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                        </button>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-6">
+                          <label class="block text-[11px] text-zinc-500 mb-1">Judul Milestone</label>
+                          <input id="msTitle-${i}" type="text" value="${esc(m.title)}" class="w-full rounded-lg bg-surface border border-white/10 px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
+                        </div>
+                        <div class="sm:col-span-3">
+                          <label class="block text-[11px] text-zinc-500 mb-1">Nominal (mUSDC)</label>
+                          <input id="msAmt-${i}" type="number" min="1" value="${m.amount}" oninput="syncStep2(); renderApp()" class="w-full rounded-lg bg-surface border border-white/10 px-3 py-2 text-xs font-mono text-white outline-none focus:border-blue-500" />
+                        </div>
+                        <div class="sm:col-span-3">
+                          <label class="block text-[11px] text-zinc-500 mb-1">Deadline</label>
+                          <input id="msDate-${i}" type="date" value="${esc(m.deadline)}" class="w-full rounded-lg bg-surface border border-white/10 px-3 py-2 text-xs font-mono text-white outline-none focus:border-blue-500" />
+                        </div>
+                      </div>
+                      <div>
+                        <input id="msScope-${i}" type="text" value="${esc(m.scope)}" placeholder="Catatan scope deliverable..." class="w-full rounded-lg bg-surface border border-white/10 px-3 py-1.5 text-xs text-zinc-300 outline-none focus:border-blue-500" />
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <button onclick="addWizardMilestone()" class="w-full py-2.5 rounded-xl border border-dashed border-white/20 text-xs text-zinc-300 hover:border-white/40 hover:bg-white/5 transition inline-flex items-center justify-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Tambah Milestone
+                </button>
+
+                <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                  <button onclick="wizardGo(1)" class="px-4 py-2.5 rounded-xl border border-white/10 text-xs text-zinc-300 hover:bg-white/5">← Kembali</button>
+                  <button onclick="wizardGo(3)" class="btn-primary px-6 py-2.5 rounded-xl text-sm">Review &amp; Deploy →</button>
+                </div>
+              </div>
+            ` : `
+              <div class="space-y-6">
+                <div>
+                  <h2 class="text-lg font-semibold text-white">Konfirmasi &amp; Deploy On-Chain</h2>
+                  <p class="text-xs text-zinc-400 mt-1">Setelah kontrak dibuat di Base Sepolia, kamu akan diarahkan ke Project Room untuk menyetor dana (Approve → Lock).</p>
+                </div>
+
+                <div class="rounded-xl bg-obsidian border border-white/10 p-5 space-y-3 text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-zinc-400">Judul Proyek</span>
+                    <span class="font-medium text-white">${esc(d.title)}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-zinc-400">Freelancer</span>
+                    <span class="font-mono text-xs text-zinc-200">${shortAddr(d.freelancer)}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-zinc-400">Arbiter (Fee ${d.arbiterFeeBps / 100}%)</span>
+                    <span class="font-mono text-xs text-zinc-200">${shortAddr(d.arbiter)}</span>
+                  </div>
+                  <div class="flex justify-between pt-3 border-t border-white/10">
+                    <span class="text-zinc-400">Total Nilai Kontrak (${d.milestones.length} Milestones)</span>
+                    <span class="font-mono font-semibold text-blue-400">${fmtUSDC(total)} mUSDC</span>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  ${d.milestones.map((m, i) => `
+                    <div class="flex items-center justify-between text-xs px-4 py-2.5 rounded-lg bg-white/5">
+                      <span class="text-zinc-200">${i + 1}. ${esc(m.title)} <span class="text-zinc-500">(${m.deadline})</span></span>
+                      <span class="font-mono text-white">${fmtUSDC(m.amount)} mUSDC</span>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                  <button onclick="wizardGo(2)" class="px-4 py-2.5 rounded-xl border border-white/10 text-xs text-zinc-300 hover:bg-white/5">← Ubah Milestones</button>
+                  <button onclick="deployNewEscrow()" class="btn-primary px-6 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+                    <i data-lucide="rocket" class="w-4 h-4"></i>
+                    <span>Create Escrow On-Chain</span>
+                  </button>
+                </div>
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    // --- VIEW 4: PROJECT ROOM ---
+    function renderProjectRoom() {
+      const p = getProject(state.activeProjectId);
+      const role = state.activeRole;
+      const fundedPct = p.totalAmount > 0 ? Math.round((p.fundedAmount / p.totalAmount) * 100) : 0;
+      const releasedPct = p.totalAmount > 0 ? Math.round((p.releasedAmount / p.totalAmount) * 100) : 0;
+      const isApprovedAllowance = p.approvedAllowance >= p.totalAmount;
+
+      return `
+        <section class="space-y-6">
+          <!-- Back & Project Switcher -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="navigate('dashboard')" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali ke Dashboard
+            </button>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-zinc-500">Pindah Proyek Demo:</span>
+              ${state.projects.map(proj => `
+                <button onclick="openDemoProject(${proj.id})" class="px-2.5 py-1 rounded-md font-mono border ${proj.id === p.id ? 'bg-white text-obsidian border-white font-semibold' : 'border-white/10 text-zinc-400 hover:text-white'}">#${proj.id}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Project Header Card -->
+          <div class="glass-card rounded-2xl p-6 sm:p-8">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+              <div class="space-y-3 max-w-2xl">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-zinc-400">ESCROW #${p.id}</span>
+                  ${statusBadge(p.status)}
+                  <span class="text-xs px-2 py-0.5 rounded bg-white/5 text-zinc-400">Arbiter Fee: ${p.arbiterFeeBps / 100}%</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-semibold text-white">${esc(p.title)}</h1>
+                <p class="text-sm text-zinc-400 leading-relaxed">${esc(p.description)}</p>
+              </div>
+
+              <div class="lg:text-right shrink-0 space-y-2">
+                <div class="text-xs text-zinc-400">Total Nilai Escrow</div>
+                <div class="text-3xl font-mono font-semibold text-white">${fmtUSDC(p.totalAmount)} <span class="text-sm text-zinc-400">mUSDC</span></div>
+                <div class="text-xs font-mono text-emerald-400">Released: ${fmtUSDC(p.releasedAmount)} mUSDC (${releasedPct}%)</div>
+                ${p.status === 'Created' && role === 'client' ? `
+                  <button onclick="handleCancelProject(${p.id})" class="mt-2 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-300 hover:bg-red-500/10 text-xs transition">
+                    Cancel Unfunded Project
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-6">
+              <div class="flex justify-between text-[11px] font-mono text-zinc-400 mb-1.5">
+                <span>Locked: ${fmtUSDC(Math.max(0, p.fundedAmount - p.releasedAmount))} mUSDC</span>
+                <span>Funded ${fundedPct}% • Released ${releasedPct}%</span>
+              </div>
+              <div class="h-2 bg-white/10 rounded-full overflow-hidden flex">
+                <div class="h-full bg-emerald-400 transition-all duration-500" style="width: ${releasedPct}%"></div>
+                <div class="h-full bg-blue-500 transition-all duration-500" style="width: ${Math.max(0, fundedPct - releasedPct)}%"></div>
+              </div>
+            </div>
+
+            <!-- 3 Parties Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10 text-xs">
+              ${[
+                { label: 'Client', addr: p.client, key: 'client' },
+                { label: 'Freelancer', addr: p.freelancer, key: 'freelancer' },
+                { label: 'Arbiter', addr: p.arbiter, key: 'arbiter' }
+              ].map(party => `
+                <div class="flex items-center justify-between rounded-xl px-3.5 py-2.5 border ${role === party.key ? 'bg-blue-500/10 border-blue-500/40' : 'bg-obsidian/60 border-white/5'}">
+                  <div>
+                    <div class="text-[10px] uppercase tracking-wider ${role === party.key ? 'text-blue-300 font-semibold' : 'text-zinc-500'}">${party.label} ${role === party.key ? '(You)' : ''}</div>
+                    <div class="font-mono text-zinc-200 mt-0.5">${shortAddr(party.addr)}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="copyText('${party.addr}', '${party.label}')" class="p-1.5 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white" title="Salin alamat"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                    <a href="${CONTRACT_CONFIG.explorerBase}/address/${party.addr}" target="_blank" rel="noopener" class="p-1.5 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white" title="Basescan"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 2-Step Funding Panel (Client Only when Status === Created) -->
+          ${p.status === 'Created' ? `
+            <div class="glass-card rounded-2xl p-6 border border-blue-500/35 bg-blue-950/15">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div>
+                  <div class="text-xs font-mono text-blue-400 uppercase tracking-wider">2-Step ERC-20 Funding Flow</div>
+                  <h2 class="text-lg font-semibold text-white mt-0.5">Kunci ${fmtUSDC(p.totalAmount)} mUSDC untuk Mengaktifkan Escrow</h2>
+                  <p class="text-xs text-zinc-400 mt-1">
+                    ${role === 'client'
+                      ? 'Selesaikan Step 1 (Approve Allowance) lalu Step 2 (Lock Funds) agar Freelancer dapat mulai mengerjakan milestone.'
+                      : 'Menunggu Client menyetor dana. Ubah role di Navbar ke "Client" untuk mencoba alur Approve → Lock.'}
+                  </p>
+                </div>
+
+                ${role === 'client' ? `
+                  <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <button onclick="handleApproveUSDC(${p.id})" ${isApprovedAllowance ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-2 ${isApprovedAllowance ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-white text-obsidian border-white hover:bg-zinc-200'}">
+                      <span>${isApprovedAllowance ? '✓ Step 1: Approved' : 'Step 1: Approve mUSDC'}</span>
+                    </button>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-zinc-500"></i>
+                    <button onclick="handleFundProject(${p.id})" ${!isApprovedAllowance ? 'disabled' : ''} class="btn-primary px-5 py-2.5 rounded-xl text-xs inline-flex items-center gap-2">
+                      <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                      <span>Step 2: Lock Funds to Escrow</span>
+                    </button>
+                  </div>
+                ` : `
+                  <button onclick="switchRole('client')" class="px-4 py-2 rounded-xl bg-blue-500/20 border border-blue-500/40 text-blue-200 text-xs font-medium hover:bg-blue-500/30 transition shrink-0">
+                    Switch ke Role Client →
+                  </button>
+                `}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Main Content Grid: Milestones (Left 8 cols) + Activity Log (Right 4 cols) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Milestone Timeline -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-lg font-semibold text-white">Interactive Milestone Timeline</h2>
+                <span class="text-xs text-zinc-400">Viewing as <strong class="text-white">${getActiveWallet().label}</strong></span>
+              </div>
+
+              ${p.milestones.map((ms, idx) => {
+                const daysSinceSubmit = ms.submittedAt ? Math.floor((Date.now() - ms.submittedAt) / 86400000) : 0;
+                const canClaimTimeout = ms.status === 'Submitted' && daysSinceSubmit >= 7;
+
+                return `
+                  <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4 ${ms.status === 'Disputed' ? 'border-red-500/40' : ''}">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-mono text-zinc-500">MILESTONE #${idx + 1}</span>
+                          ${statusBadge(ms.status)}
+                          <span class="text-[11px] font-mono text-zinc-500">Due: ${esc(ms.deadline)}</span>
+                        </div>
+                        <h3 class="text-base font-semibold text-white">${esc(ms.title)}</h3>
+                        <p class="text-xs text-zinc-400">${esc(ms.scope)}</p>
+                      </div>
+                      <div class="text-left sm:text-right shrink-0">
+                        <div class="text-lg font-mono font-semibold text-white">${fmtUSDC(ms.amount)} <span class="text-xs text-zinc-400">mUSDC</span></div>
+                      </div>
+                    </div>
+
+                    <!-- Deliverable Box (if submitted/approved) -->
+                    ${ms.deliverableUrl ? `
+                      <div class="rounded-xl bg-obsidian/80 border border-white/10 p-3.5 text-xs space-y-1.5">
+                        <div class="flex items-center justify-between">
+                          <span class="text-zinc-400 font-medium">Deliverable Submitted (${daysSinceSubmit} hari lalu)</span>
+                          <span class="font-mono text-[10px] text-zinc-500">Hash: ${esc(ms.deliverableHash)}</span>
+                        </div>
+                        <a href="${esc(ms.deliverableUrl)}" target="_blank" rel="noopener" class="text-blue-400 hover:underline break-all inline-flex items-center gap-1">
+                          <i data-lucide="link" class="w-3 h-3 shrink-0"></i> ${esc(ms.deliverableUrl)}
+                        </a>
+                        ${ms.deliverableNotes ? `<p class="text-zinc-300">${esc(ms.deliverableNotes)}</p>` : ''}
+                      </div>
+                    ` : ''}
+
+                    <!-- Dispute Notice -->
+                    ${ms.status === 'Disputed' ? `
+                      <div class="rounded-xl bg-red-950/30 border border-red-500/30 p-3.5 text-xs text-red-200">
+                        <div class="font-semibold flex items-center gap-1.5"><i data-lucide="shield-alert" class="w-4 h-4 text-red-400"></i> Dana Dibekukan — Diajukan oleh ${esc(ms.disputeRaisedBy || 'Party')}</div>
+                        <p class="mt-1 text-red-100/80">"${esc(ms.disputeReason || 'Menunggu peninjauan Arbiter.')}"</p>
+                      </div>
+                    ` : ''}
+
+                    <!-- Resolution Result -->
+                    ${ms.resolutionSummary ? `
+                      <div class="rounded-xl bg-purple-950/30 border border-purple-500/30 p-3.5 text-xs text-purple-200">
+                        <div class="font-semibold">Arbiter Resolution Executed</div>
+                        <p class="mt-1 text-purple-100/80">${esc(ms.resolutionSummary)}</p>
+                      </div>
+                    ` : ''}
+
+                    <!-- Arbiter Resolution Panel (Active when Disputed + Arbiter Role) -->
+                    ${ms.status === 'Disputed' && role === 'arbiter' ? (() => {
+                      const fee = (ms.amount * p.arbiterFeeBps) / 10000;
+                      const dist = ms.amount - fee;
+                      const half = dist / 2;
+                      return `
+                        <div class="rounded-xl bg-obsidian border border-purple-500/40 p-4 space-y-4">
+                          <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-purple-300">Arbiter Resolution Panel</span>
+                            <span id="splitLabel-${idx}" class="text-xs font-mono text-white">Client 50% / Freelancer 50%</span>
+                          </div>
+                          <div>
+                            <input id="arbiterSlider-${idx}" type="range" min="0" max="100" value="50" oninput="updateArbiterPreview(${idx}, ${ms.amount}, ${p.arbiterFeeBps}, this.value)" class="w-full" />
+                            <div class="flex justify-between text-[10px] font-mono text-zinc-500 mt-1">
+                              <span>100% Freelancer</span>
+                              <span>50 / 50</span>
+                              <span>100% Client Refund</span>
+                            </div>
+                          </div>
+                          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="rounded-lg bg-surface p-2.5 border border-white/5">
+                              <div class="text-[10px] text-zinc-500">Client Refund</div>
+                              <div id="clientShare-${idx}" class="font-mono font-semibold text-white mt-0.5">${fmtUSDC(half)} mUSDC</div>
+                            </div>
+                            <div class="rounded-lg bg-surface p-2.5 border border-white/5">
+                              <div class="text-[10px] text-zinc-500">Freelancer Payout</div>
+                              <div id="freelancerShare-${idx}" class="font-mono font-semibold text-emerald-400 mt-0.5">${fmtUSDC(half)} mUSDC</div>
+                            </div>
+                            <div class="rounded-lg bg-surface p-2.5 border border-white/5">
+                              <div class="text-[10px] text-zinc-500">Arbiter Fee (${p.arbiterFeeBps / 100}%)</div>
+                              <div id="arbiterFee-${idx}" class="font-mono font-semibold text-purple-300 mt-0.5">${fmtUSDC(fee)} mUSDC</div>
+                            </div>
+                          </div>
+                          <input id="arbiterNote-${idx}" type="text" placeholder="Catatan keputusan arbitrase..." class="w-full rounded-lg bg-surface border border-white/10 px-3 py-2 text-xs text-white outline-none focus:border-purple-400" />
+                          <button onclick="handleResolveDispute(${p.id}, ${idx})" class="w-full py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-semibold text-xs transition">
+                            Execute resolveDispute() On-Chain
+                          </button>
+                        </div>
+                      `;
+                    })() : ''}
+
+                    <!-- Dynamic Action Bar based on Active Role -->
+                    ${p.status === 'Active' && (ms.status === 'Pending' || ms.status === 'Submitted') ? `
+                      <div class="pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                          ${role === 'freelancer' && ms.status === 'Pending' ? `
+                            <button onclick="openSubmitModal(${p.id}, ${idx})" class="btn-primary px-4 py-2 rounded-xl text-xs inline-flex items-center gap-1.5">
+                              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Submit Deliverable
+                            </button>
+                          ` : ''}
+
+                          ${role === 'freelancer' && ms.status === 'Submitted' ? `
+                            <button onclick="handleClaimTimeout(${p.id}, ${idx})" ${!canClaimTimeout ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-1.5 ${canClaimTimeout ? 'bg-emerald-500 text-obsidian border-emerald-400 hover:bg-emerald-400' : 'bg-white/5 border-white/10 text-zinc-500 cursor-not-allowed'}">
+                              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                              <span>${canClaimTimeout ? 'Claim Timeout Auto-Release' : `Timeout Claim (${Math.max(0, 7 - daysSinceSubmit)} hari lagi)`}</span>
+                            </button>
+                            ${!canClaimTimeout ? `
+                              <button onclick="simulateTimePass(${p.id}, ${idx})" class="px-3 py-2 rounded-xl text-[11px] font-mono border border-dashed border-amber-500/40 text-amber-300 hover:bg-amber-500/10 transition">
+                                ⏩ Demo: Simulasi +7 Hari
+                              </button>
+                            ` : ''}
+                          ` : ''}
+
+                          ${role === 'client' && ms.status === 'Submitted' ? `
+                            <button onclick="handleApproveMilestone(${p.id}, ${idx})" class="btn-primary px-4 py-2 rounded-xl text-xs inline-flex items-center gap-1.5">
+                              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Approve &amp; Release ${fmtUSDC(ms.amount)} mUSDC
+                            </button>
+                          ` : ''}
+
+                          ${role === 'client' && ms.status === 'Pending' ? `
+                            <span class="text-xs text-zinc-500">Menunggu Freelancer mengirim deliverable.</span>
+                          ` : ''}
+
+                          ${role === 'arbiter' ? `
+                            <span class="text-xs text-zinc-500">Arbiter hanya aktif jika milestone berstatus Disputed.</span>
+                          ` : ''}
+                        </div>
+
+                        ${(role === 'client' || role === 'freelancer') ? `
+                          <button onclick="openDisputeModal(${p.id}, ${idx})" class="px-3 py-1.5 rounded-lg border border-red-500/30 text-red-300 hover:bg-red-500/10 text-xs transition inline-flex items-center gap-1">
+                            <i data-lucide="flag" class="w-3 h-3"></i> Raise Dispute
+                          </button>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+
+                    ${ms.status === 'Disputed' && role !== 'arbiter' ? `
+                      <div class="pt-2 border-t border-white/5 flex items-center justify-between text-xs">
+                        <span class="text-zinc-400">Menunggu resolusi dari wallet Arbiter.</span>
+                        <button onclick="switchRole('arbiter')" class="text-purple-300 hover:underline font-medium">Switch ke Role Arbiter →</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Right Column: On-Chain Activity Log & Security Box -->
+            <div class="lg:col-span-4 space-y-4">
+              <div class="glass-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-semibold text-white">On-Chain Activity Log</h3>
+                  <span class="text-[10px] font-mono text-emerald-400">Synced RPC</span>
+                </div>
+                <div class="space-y-4">
+                  ${p.activities.map(act => `
+                    <div class="relative pl-4 border-l border-white/10 space-y-1">
+                      <span class="w-2 h-2 rounded-full bg-blue-400 absolute -left-[4.5px] top-1.5"></span>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-mono font-semibold text-zinc-200">${esc(act.event)}</span>
+                        <span class="text-[10px] text-zinc-500">${esc(act.time)}</span>
+                      </div>
+                      <p class="text-xs text-zinc-400 leading-snug">${esc(act.detail)}</p>
+                      <a href="${CONTRACT_CONFIG.explorerBase}/tx/${act.hash}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-mono text-blue-400 hover:underline">
+                        ${shortAddr(act.hash)} ↗
+                      </a>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="glass-card rounded-2xl p-5 text-xs space-y-2.5">
+                <div class="font-semibold text-white flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Contract Safeguards
+                </div>
+                <div class="text-zinc-400 space-y-1.5 leading-relaxed">
+                  <div>• <span class="text-zinc-200">CEI Pattern + ReentrancyGuard</span> aktif di semua fungsi transfer token.</div>
+                  <div>• <span class="text-zinc-200">6-Decimal Precision</span> identik dengan USDC asli.</div>
+                  <div>• <span class="text-zinc-200">Metadata Hash:</span> <span class="font-mono text-[10px] text-zinc-500 break-all">${shortAddr(p.metadataHash)}</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MAIN RENDER LOOP
+    // =========================================================================
+    function renderApp() {
+      const root = document.getElementById('appRoot');
+      if (state.view === 'landing') root.innerHTML = renderLanding();
+      else if (state.view === 'dashboard') root.innerHTML = renderDashboard();
+      else if (state.view === 'create') root.innerHTML = renderCreateWizard();
+      else if (state.view === 'room') root.innerHTML = renderProjectRoom();
+
+      updateHeader();
+      lucide.createIcons();
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    // Boot
+    renderApp();
+  </script>
+</body>
+</html>

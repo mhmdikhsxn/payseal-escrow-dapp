@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+out/
+cache/
+broadcast/
+.env
+.env.local
+.data/
+.wrangler/
+*.log
