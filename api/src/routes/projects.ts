@@ -15,6 +15,14 @@ import type { DatabaseClient } from '../db/client.js';
 import { activities, milestones, projects } from '../db/schema.js';
 import { verifyPartyEip191 } from '../lib/verifyAuth.js';
 
+function formatZodIssues(result: unknown) {
+  if (result && typeof result === 'object' && 'error' in result) {
+    const err = (result as { error?: { flatten?: () => unknown } }).error;
+    return typeof err?.flatten === 'function' ? err.flatten() : err;
+  }
+  return undefined;
+}
+
 export function createProjectsRouter(db: DatabaseClient) {
   const router = new Hono();
 
@@ -110,7 +118,7 @@ export function createProjectsRouter(db: DatabaseClient) {
     zValidator('json', createProjectMetadataSchema, (result, c) => {
       if (!result.success) {
         return c.json(
-          { error: 'Payload validation failed', issues: result.error.flatten() },
+          { error: 'Payload validation failed', issues: formatZodIssues(result) },
           400
         );
       }
@@ -197,7 +205,7 @@ export function createProjectsRouter(db: DatabaseClient) {
     zValidator('json', submitDeliverableSchema, (result, c) => {
       if (!result.success) {
         return c.json(
-          { error: 'Deliverable payload validation failed', issues: result.error.flatten() },
+          { error: 'Deliverable payload validation failed', issues: formatZodIssues(result) },
           400
         );
       }
@@ -268,7 +276,7 @@ export function createProjectsRouter(db: DatabaseClient) {
     zValidator('json', raiseDisputeMetadataSchema, (result, c) => {
       if (!result.success) {
         return c.json(
-          { error: 'Dispute payload validation failed', issues: result.error.flatten() },
+          { error: 'Dispute payload validation failed', issues: formatZodIssues(result) },
           400
         );
       }
@@ -342,7 +350,7 @@ export function createProjectsRouter(db: DatabaseClient) {
     zValidator('json', resolveDisputeMetadataSchema, (result, c) => {
       if (!result.success) {
         return c.json(
-          { error: 'Resolution payload validation failed', issues: result.error.flatten() },
+          { error: 'Resolution payload validation failed', issues: formatZodIssues(result) },
           400
         );
       }
