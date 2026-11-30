@@ -1,12 +1,12 @@
 export function AboutPage() {
   return (
-    <article className="max-w-2xl mx-auto py-8 sm:py-14 space-y-10 text-zinc-300">
+    <article className="max-w-3xl mx-auto py-8  space-y-10 text-zinc-300">
       <header className="space-y-4">
-        <p className="text-xs font-mono uppercase tracking-widest text-cyan-400">
-          About Payseal.Fi
+        <p className="text-xs font-mono uppercase tracking-widest text-white">
+          # About Payseal.Fi
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-          Built to remove trust friction from remote &amp; Web3 work.
+          Built to remove trust friction from remote <br /> &amp; Web3 work.
         </h1>
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
           Payseal.Fi began with a frustration familiar to almost every independent builder,
@@ -16,7 +16,7 @@ export function AboutPage() {
           the invoice gets paid without delays.
         </p>
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-          Centralized freelance marketplaces tried to solve this by holding funds themselves — but
+          Centralized freelance marketplaces tried to solve this by holding funds themselves, but
           in return they charge 10% to 20% in platform fees, enforce slow withdrawal rails, and
           can freeze accounts with little transparency. We knew there had to be a cleaner, fairer
           foundation built natively on open Web3 rails.
@@ -33,8 +33,8 @@ export function AboutPage() {
         </p>
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
           By pairing on-chain escrow locks with human-readable invoices and EIP-191 wallet
-          signatures, every stage of a project — from kickoff and deliverable submission to final
-          payout — becomes a clear, auditable record that both sides can verify independently.
+          signatures, every stage of a project, from kickoff and deliverable submission to final
+          payout, becomes a clear, auditable record that both sides can verify independently.
         </p>
       </section>
 
@@ -43,7 +43,7 @@ export function AboutPage() {
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
           For <span className="text-white font-medium">clients and teams</span>, Payseal.Fi breaks
           large engagements into structured milestones with clear deadlines and deliverables. Funds
-          are only released once you review and approve the submitted work — eliminating the risk
+          are only released once you review and approve the submitted work, eliminating the risk
           of paying in full before seeing results.
         </p>
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
@@ -61,7 +61,7 @@ export function AboutPage() {
           Speed and low cost matter just as much as security. Settling in USDC and USDT on Base
           keeps transaction fees to fractions of a cent while preserving full Ethereum-grade
           verifiability. Every approval, deliverable hash, and dispute resolution is backed by
-          EIP-191 signatures directly from the participating wallets — no passwords, no custodial
+          EIP-191 signatures directly from the participating wallets, with no passwords, no custodial
           accounts, and no hidden gatekeepers.
         </p>
       </section>

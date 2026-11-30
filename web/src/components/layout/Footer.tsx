@@ -34,7 +34,7 @@ export function Footer() {
 
             <p className="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
               Trustless milestone escrow built for freelancers, agencies, and Web3 teams.
-              Lock USDC on-chain with ultra-low 1.0%–1.5% protocol fees, 7-day auto-release
+              Lock USDC on-chain with ultra-low 1.0% to 1.5% protocol fees, 7-day auto-release
               safety hatch, and EIP-191 verified collaboration rooms.
             </p>
           </div>

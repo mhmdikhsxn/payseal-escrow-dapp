@@ -270,7 +270,7 @@ export function CreateWizardPage() {
 
             <div className="max-w-xs">
               <label className="block text-xs text-zinc-400 mb-1.5">
-                Arbiter Fee (%) — Charged only if a Dispute occurs
+                Arbiter Fee (%) (Charged only if a Dispute occurs)
               </label>
               <input
                 type="number"

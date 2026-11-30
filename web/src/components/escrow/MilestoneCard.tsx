@@ -110,7 +110,7 @@ export function MilestoneCard({
           <div className="font-semibold flex items-center gap-1.5">
             <ShieldAlert className="w-4 h-4 text-red-400" />
             <span>
-              Funds Frozen — Raised by {milestone.disputeRaisedBy || 'Party'}
+              Funds Frozen (Raised by {milestone.disputeRaisedBy || 'Party'})
             </span>
           </div>
           <p className="mt-1 text-red-100/80">

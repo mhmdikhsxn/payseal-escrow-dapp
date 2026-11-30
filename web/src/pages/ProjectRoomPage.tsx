@@ -73,7 +73,7 @@ export function ProjectRoomPage() {
   };
 
   const parties = [
-    { label: 'Client', addr: project.client, key: 'client' as const },
+    { label: 'Client', addr: project.client, key: 'cl//./ent' as const },
     { label: 'Freelancer', addr: project.freelancer, key: 'freelancer' as const },
     { label: 'Arbiter', addr: project.arbiter, key: 'arbiter' as const },
   ];

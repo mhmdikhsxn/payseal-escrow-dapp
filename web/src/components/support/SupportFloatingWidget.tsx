@@ -71,7 +71,7 @@ const FAQ_TOPICS: FAQCategory[] = [
       'Ensure your Web3 wallet (MetaMask / Coinbase / Rabby) is connected to Base Sepolia.',
       'Check your USDC balance. Funds arrive in ~2 seconds with zero 14-day clearance delays.',
     ],
-    tips: 'Payseal charges only a flat 1.5% protocol fee—you keep 98.5% of what you earn.',
+    tips: 'Payseal charges only a flat 1.5% protocol fee, so you keep 98.5% of what you earn.',
     keywords: [
       'payout',
       'withdraw',

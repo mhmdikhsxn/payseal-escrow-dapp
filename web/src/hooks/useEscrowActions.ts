@@ -178,7 +178,7 @@ export function useEscrowActions(onAfterMutation?: () => Promise<void> | void) {
     );
 
     const res = await runLiveTx(
-      `createProject — ${fmtUSDC(total)} mUSDC (${draft.milestones.length} Milestones)`,
+      `createProject: ${fmtUSDC(total)} mUSDC (${draft.milestones.length} Milestones)`,
       () =>
         writeContractAsync({
           abi: milestoneEscrowAbi,

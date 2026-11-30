@@ -194,7 +194,7 @@ const TESTIMONIALS = [
     project: "$12,000 Protocol UI Overhaul",
     highlight: "Scope & Milestone Control",
     quote:
-      "Splitting deliverables by milestone keeps our DAO treasury protected. Funds only leave the contract once the PR proof passes review—and if a contractor ever disappears, unfunded stages remain cancelable.",
+      "Splitting deliverables by milestone keeps our DAO treasury protected. Funds only leave the contract once the PR proof passes review, and if a contractor ever disappears, unfunded stages remain cancelable.",
   },
   {
     id: "web3-agency",
@@ -241,11 +241,11 @@ const TESTIMONIALS = [
 const FAQ_ITEMS = [
   {
     q: "How does Payseal.Fi protect my USDC without holding custody?",
-    a: "All escrowed funds are deposited directly into the verified MilestoneEscrow smart contract via ERC-20 approve and fundProject(). Neither Payseal.Fi nor any platform operator can move user funds—releases are governed strictly by OpenZeppelin ReentrancyGuard and SafeERC20 state transitions.",
+    a: "All escrowed funds are deposited directly into the verified MilestoneEscrow smart contract via ERC-20 approve and fundProject(). Neither Payseal.Fi nor any platform operator can move user funds; releases are governed strictly by OpenZeppelin ReentrancyGuard and SafeERC20 state transitions.",
   },
   {
     q: "Why are Payseal.Fi fees so much lower than legacy platforms?",
-    a: "Traditional freelance marketplaces charge freelancers 15–20% plus steep client markups to subsidize manual ops and card processors. Payseal.Fi runs on Base L2 with ultra-low protocol pricing—just 1.5% for freelancers and 1.0% for clients—letting builders keep 98.5% of every milestone.",
+    a: "Traditional freelance marketplaces charge freelancers 15% to 20% plus steep client markups to subsidize manual ops and card processors. Payseal.Fi runs on Base L2 with ultra-low protocol pricing, just 1.5% for freelancers and 1.0% for clients, letting builders keep 98.5% of every milestone.",
   },
   {
     q: "What happens if a client stops responding after work is delivered?",
@@ -296,7 +296,7 @@ const COMPARISON_ROWS = [
   },
   {
     feature: "Client's Fees",
-    upwork: "5–30%",
+    upwork: "5% to 30%",
     fiverr: "5.5%",
     payseal: "1.0%",
     paper: "0%",
@@ -791,7 +791,7 @@ export function LandingPage() {
         >
           Lock project budgets in{" "}
           <span className="text-white font-medium">USDC</span> inside an audited
-          smart contract. Funds settle automatically per approved milestone—with
+          smart contract. Funds settle automatically per approved milestone, with
           a <span className="text-zinc-200">7-day safety hatch</span> and
           neutral on-chain arbitration.
         </motion.p>
@@ -1182,7 +1182,7 @@ export function LandingPage() {
                   </h3>
                   <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
                     Cut fees by up to 90% with Payseal.Fi (just 1.5% fee)
-                    instead of losing 15–20% on legacy marketplaces.
+                    instead of losing 15% to 20% on legacy marketplaces.
                   </p>
                   <div className="text-[11px] font-mono text-emerald-400 pt-1">
                     {selectedFee.note}
@@ -1792,7 +1792,7 @@ export function LandingPage() {
               content: (
                 <>
                   <strong className="text-white">No more waiting</strong> days
-                  to withdraw — 7-day Safety Hatch unlocks stuck milestones
+                  to withdraw. The 7-day Safety Hatch unlocks stuck milestones
                 </>
               ),
             },
@@ -1800,7 +1800,7 @@ export function LandingPage() {
               num: "03",
               content: (
                 <>
-                  Your client saves too —{" "}
+                  Your client saves too:{" "}
                   <strong className="text-white">just 1.0% fee</strong>
                 </>
               ),
@@ -1809,7 +1809,7 @@ export function LandingPage() {
               num: "04",
               content: (
                 <>
-                  Total privacy —{" "}
+                  Total privacy:{" "}
                   <strong className="text-white">no public profile</strong>
                 </>
               ),
@@ -2335,7 +2335,7 @@ export function LandingPage() {
               </h3>
               <p className="text-xs sm:text-sm text-zinc-400 mt-1 leading-relaxed">
                 Any party can freeze a disputed milestone. The agreed Arbiter
-                splits funds by basis points—charging their fee only on
+                splits funds by basis points, charging their fee only on
                 disputes.
               </p>
             </div>

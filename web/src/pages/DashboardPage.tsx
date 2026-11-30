@@ -1370,14 +1370,14 @@ export function DashboardPage() {
                         <CheckCircle2 className="w-4 h-4" />
                         <span>Register</span>
                       </div>
-                      <span className="text-zinc-700">&mdash;</span>
+                      <span className="w-4 h-px bg-zinc-700" />
                       <div className={`flex items-center gap-1.5 ${isIdentityVerified ? 'text-emerald-400' : 'text-cyan-400'}`}>
                         <span className="w-4 h-4 rounded-full border border-current flex items-center justify-center text-[10px] font-bold">
                           {isIdentityVerified ? <Check className="w-2.5 h-2.5" /> : '2'}
                         </span>
                         <span>Verify</span>
                       </div>
-                      <span className="text-zinc-700">&mdash;</span>
+                      <span className="w-4 h-px bg-zinc-700" />
                       <div className="flex items-center gap-1.5 text-zinc-500">
                         <span className="w-4 h-4 rounded-full border border-current flex items-center justify-center text-[10px] font-bold">
                           3

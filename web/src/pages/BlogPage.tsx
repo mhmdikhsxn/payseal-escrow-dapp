@@ -39,7 +39,7 @@ const ARTICLES: BlogArticle[] = [
       },
       {
         heading: 'Permissionless Timeout Settlement',
-        body: 'If 7 days elapse with no approval and no dispute freeze, the Freelancer can invoke claimTimeoutRelease() to transfer the locked mUSDC directly to their wallet—no admin key required.',
+        body: 'If 7 days elapse with no approval and no dispute freeze, the Freelancer can invoke claimTimeoutRelease() to transfer the locked mUSDC directly to their wallet, with no admin key required.',
       },
     ],
   },
