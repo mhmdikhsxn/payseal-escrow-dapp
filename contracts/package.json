@@ -1,0 +1,20 @@
+{
+  "name": "@pactflow/contracts",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "compile": "node scripts/compile-and-export.mjs",
+    "test": "node --test test/contracts.test.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "forge:test": "forge test -vvv",
+    "forge:deploy": "forge script script/Deploy.s.sol:DeployScript --rpc-url base_sepolia --broadcast --verify"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.1.0"
+  },
+  "devDependencies": {
+    "solc": "^0.8.24",
+    "viem": "^2.23.0"
+  }
+}
