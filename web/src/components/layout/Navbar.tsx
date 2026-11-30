@@ -35,6 +35,7 @@ export function Navbar() {
     null
   );
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState<'protocol' | 'resources' | null>(null);
 
   const firstProjectHash = projects[0]?.metadataHash;
   const pathname = location.pathname;
@@ -42,6 +43,7 @@ export function Navbar() {
   useEffect(() => {
     setOpenDropdown(null);
     setMobileOpen(false);
+    setMobileSection(null);
     if (pathname !== '/') {
       setClickedSection(null);
     }
@@ -485,14 +487,55 @@ export function Navbar() {
 
                     {/* Navigation Links */}
                     <nav className="flex flex-col gap-1.5 text-sm">
-                      <a
-                        href="/#how-it-works"
-                        onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
-                      >
-                        <Lock className="w-4 h-4 text-blue-400 shrink-0" />
-                        <span>Protocol</span>
-                      </a>
+                      {/* Protocol Accordion Dropdown */}
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMobileSection((prev) => (prev === 'protocol' ? null : 'protocol'))
+                          }
+                          className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
+                        >
+                          <span className="flex items-center gap-3">
+                            <Lock className="w-4 h-4 text-blue-400 shrink-0" />
+                            <span>Protocol</span>
+                          </span>
+                          <ChevronDown
+                            className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${
+                              mobileSection === 'protocol' ? 'rotate-180 text-white' : ''
+                            }`}
+                          />
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {mobileSection === 'protocol' && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="ml-4 pl-3 border-l border-white/10 mt-1 mb-1.5 flex flex-col gap-1">
+                                {protocolMenu.map((item) => {
+                                  const Icon = item.icon;
+                                  return (
+                                    <a
+                                      key={item.label}
+                                      href={item.href}
+                                      onClick={() => setMobileOpen(false)}
+                                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
+                                    >
+                                      <Icon className={`w-3.5 h-3.5 ${item.accent} shrink-0`} />
+                                      <span>{item.label}</span>
+                                    </a>
+                                  );
+                                })}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
                       {env.isConnected && (
                         <Link
                           to="/projects"
@@ -534,14 +577,73 @@ export function Navbar() {
                           <span>Project Room</span>
                         </Link>
                       )}
-                      <a
-                        href="/#faq"
-                        onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
-                      >
-                        <HelpCircle className="w-4 h-4 text-blue-400 shrink-0" />
-                        <span>Resources &amp; FAQ</span>
-                      </a>
+
+                      {/* Resources Accordion Dropdown */}
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMobileSection((prev) =>
+                              prev === 'resources' ? null : 'resources'
+                            )
+                          }
+                          className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
+                        >
+                          <span className="flex items-center gap-3">
+                            <HelpCircle className="w-4 h-4 text-blue-400 shrink-0" />
+                            <span>Resources</span>
+                          </span>
+                          <ChevronDown
+                            className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${
+                              mobileSection === 'resources' ? 'rotate-180 text-white' : ''
+                            }`}
+                          />
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {mobileSection === 'resources' && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="ml-4 pl-3 border-l border-white/10 mt-1 mb-1.5 flex flex-col gap-1">
+                                {resourcesMenu.map((item) => {
+                                  const Icon = item.icon;
+                                  return (
+                                    <a
+                                      key={item.label}
+                                      href={item.href}
+                                      onClick={() => setMobileOpen(false)}
+                                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
+                                    >
+                                      <Icon className={`w-3.5 h-3.5 ${item.accent} shrink-0`} />
+                                      <span>{item.label}</span>
+                                    </a>
+                                  );
+                                })}
+                                <a
+                                  href={APP_CONFIG.explorerBase}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setMobileOpen(false)}
+                                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
+                                >
+                                  <span className="flex items-center gap-2.5">
+                                    <ExternalLink className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                                    <span>BaseScan Explorer</span>
+                                  </span>
+                                  <span className="text-[10px] font-mono text-zinc-500">
+                                    84532
+                                  </span>
+                                </a>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
                       <Link
                         to="/blog"
                         onClick={() => setMobileOpen(false)}
