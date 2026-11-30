@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", sans-serif;
+  --font-serif: "Cormorant Garamond", serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-obsidian: #050505;
+  --color-surface: #111111;
+  --color-elevated: #18181b;
+  --color-baseblue: #0052ff;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #050505;
+  color: #f4f4f5;
+  font-family: "Outfit", sans-serif;
+  overflow-x: clip;
+}
+
+/* Subtle Editorial Noise Overlay */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Ambient Background Glow */
+.bg-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(0, 82, 255, 0.14), transparent 40%),
+    radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.08), transparent 42%);
+  opacity: 0;
+  animation: bgFadeIn 0.45s ease-out forwards;
+}
+
+@keyframes bgFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Glass Card */
+.glass-card {
+  background: rgba(17, 17, 17, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Infinite Horizontal Marquee for Testimonials */
+@keyframes infiniteScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-33.333333%);
+  }
+}
+
+.animate-infinite-scroll {
+  display: flex;
+  width: max-content;
+  animation: infiniteScroll 42s linear infinite;
+  will-change: transform;
+}
+
+.animate-infinite-scroll:hover {
+  animation-play-state: paused;
+}
+
+/* 3D Offset Hover Shimmer Primary Button */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  color: #050505;
+  font-weight: 600;
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.25);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 0 rgba(0, 82, 255, 0.9);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translate(0, 0);
+  box-shadow: 1px 1px 0 0 rgba(0, 82, 255, 0.9);
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(0, 82, 255, 0.2), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+}
+
+.btn-primary:hover::after {
+  left: 140%;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+/* Aircraft Double-Strobe Beacon ("kedip-kedip pesawat") for Payseal.Fi Comparison Column */
+@keyframes aircraftAuraStrobe {
+  0%, 34%, 100% {
+    opacity: 0.22;
+    transform: scale(0.98);
+  }
+  7% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+  14% {
+    opacity: 0.25;
+    transform: scale(0.99);
+  }
+  21% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes aircraftColumnStrobe {
+  0%, 34%, 100% {
+    border-color: rgba(52, 211, 153, 0.42);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.16);
+  }
+  7% {
+    border-color: rgba(110, 231, 183, 1);
+    box-shadow: 0 0 42px rgba(16, 185, 129, 0.7), inset 0 0 24px rgba(16, 185, 129, 0.22);
+  }
+  14% {
+    border-color: rgba(52, 211, 153, 0.45);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.18);
+  }
+  21% {
+    border-color: rgba(167, 243, 208, 1);
+    box-shadow: 0 0 54px rgba(16, 185, 129, 0.85), inset 0 0 28px rgba(16, 185, 129, 0.28);
+  }
+}
+
+@keyframes aircraftDotStrobe {
+  0%, 34%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+    box-shadow: 0 0 4px rgba(52, 211, 153, 0.4);
+  }
+  7%, 21% {
+    opacity: 1;
+    transform: scale(1.35);
+    box-shadow: 0 0 16px rgba(110, 231, 183, 1), 0 0 28px rgba(16, 185, 129, 0.9);
+  }
+  14% {
+    opacity: 0.25;
+    transform: scale(0.9);
+    box-shadow: 0 0 4px rgba(52, 211, 153, 0.35);
+  }
+}
+
+.payseal-beacon-aura {
+  animation: aircraftAuraStrobe 2.6s ease-in-out infinite;
+}
+
+.payseal-beacon-col {
+  animation: aircraftColumnStrobe 2.6s ease-in-out infinite;
+}
+
+.payseal-beacon-dot {
+  animation: aircraftDotStrobe 2.6s ease-in-out infinite;
+}
+
+.payseal-column-active .payseal-beacon-aura,
+.payseal-column-active .payseal-beacon-col,
+.payseal-column-active .payseal-beacon-dot {
+  animation-duration: 1.3s;
+}
+
+@keyframes underline-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-underline-sweep {
+  animation: underline-sweep 2.2s ease-in-out infinite;
+}
+
+@keyframes text-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+.animate-text-shimmer {
+  animation: text-shimmer 2.8s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2.5s infinite alternate ease-in-out;
+}
