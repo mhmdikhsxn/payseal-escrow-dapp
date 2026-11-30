@@ -1033,12 +1033,19 @@ export function DashboardPage() {
                     navigate({ to: `/${tab.id}` });
                     setSelectedProjectId(null);
                   }}
-                  className={`relative px-4 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                  className={`relative px-4 py-1.5 rounded-full transition-colors duration-200 cursor-pointer ${
                     isActive
-                      ? 'bg-white text-black font-semibold shadow-sm'
+                      ? 'text-black font-semibold'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="dashboardNavPill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white shadow-sm"
+                    />
+                  )}
                   <span className="relative z-10">{tab.label}</span>
                 </button>
               );
@@ -1134,14 +1141,21 @@ export function DashboardPage() {
                   navigate({ to: `/${tab.id}` });
                   setSelectedProjectId(null);
                 }}
-                className={`flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-white text-black font-semibold shadow-sm'
+                    ? 'text-black font-semibold'
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="text-[10px] leading-none truncate max-w-full">
+                {isActive && (
+                  <motion.span
+                    layoutId="mobileDashboardNavPill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-white shadow-sm"
+                  />
+                )}
+                <Icon className="relative z-10 w-4 h-4 shrink-0" />
+                <span className="relative z-10 text-[10px] leading-none truncate max-w-full">
                   {tab.label}
                 </span>
               </button>
