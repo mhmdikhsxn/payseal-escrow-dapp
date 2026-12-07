@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
 import { useEscrowEnvironment } from '@/hooks/useEscrowData';
 import { APP_CONFIG } from '@/lib/contracts';
-import { navigateToSectionSmooth } from '@/lib/scroll';
+import { navigateToSectionSmooth, scrollToTopSmooth } from '@/lib/scroll';
 import { shortAddr } from '@/lib/utils';
 import { NetworkSepolia, TokenUSDC } from '@web3icons/react';
 
@@ -23,7 +23,14 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2.5">
+            <Link
+              to="/"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToTopSmooth(location.pathname, navigate);
+              }}
+              className="inline-flex items-center gap-2.5"
+            >
               <img
                 src="/payseal-logo.png"
                 alt="Payseal.Fi logo"

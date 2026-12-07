@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useEscrowEnvironment, useEscrowProjects } from '@/hooks/useEscrowData';
 import { APP_CONFIG } from '@/lib/contracts';
-import { navigateToSectionSmooth } from '@/lib/scroll';
+import { navigateToSectionSmooth, scrollToTopSmooth } from '@/lib/scroll';
 import { fmtUSDC } from '@/lib/utils';
 import { NetworkSepolia, TokenUSDC } from '@web3icons/react';
 
@@ -141,7 +141,13 @@ export function Navbar() {
           {/* Left: Brand Seal + Payseal.Fi */}
           <Link
             to="/"
-            onClick={() => setClickedSection(null)}
+            onClick={(e) => {
+              e.preventDefault();
+              setClickedSection(null);
+              setOpenDropdown(null);
+              setMobileOpen(false);
+              scrollToTopSmooth(pathname, navigate);
+            }}
             className="flex items-center gap-2.5 group shrink-0"
           >
             <img
@@ -458,7 +464,7 @@ export function Navbar() {
                   initial={{ x: '-100%' }}
                   animate={{ x: 0 }}
                   exit={{ x: '-100%' }}
-                  transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                   className="fixed top-0 left-0 h-[100dvh] w-[82vw] max-w-[320px] bg-[#080a0f] border-r border-white/10 shadow-[20px_0_50px_rgba(0,0,0,0.85)] flex flex-col justify-between p-5 overflow-y-auto z-10"
                 >
                   <div className="space-y-6">
@@ -466,9 +472,11 @@ export function Navbar() {
                     <div className="flex items-center justify-between pb-4 border-b border-white/10">
                       <Link
                         to="/"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.preventDefault();
                           setClickedSection(null);
                           setMobileOpen(false);
+                          scrollToTopSmooth(pathname, navigate, { preHoldMs: 280 });
                         }}
                         className="flex items-center gap-2.5"
                       >

@@ -15,20 +15,18 @@ export function cancelChoreographedScroll() {
   }
 }
 
-function findElementAndAnimate(
-  targetId: string,
-  options: { preHoldMs?: number; durationMs?: number; offsetPx?: number } = {}
+function animateScrollToY(
+  getTargetY: () => number | null,
+  options: { preHoldMs?: number; durationMs?: number } = {}
 ) {
-  const preHoldMs = options.preHoldMs ?? 260;
-  const durationMs = options.durationMs ?? 1100;
-  const offsetPx = options.offsetPx ?? 88;
+  const preHoldMs = options.preHoldMs ?? 240;
+  const durationMs = options.durationMs ?? 1000;
 
   cancelChoreographedScroll();
 
   let cancelled = false;
   let rafId = 0;
   let holdTimer: ReturnType<typeof setTimeout> | null = null;
-  let postHoldTimer: ReturnType<typeof setTimeout> | null = null;
   let waitAttempts = 0;
 
   const stopOnUserInput = () => {
@@ -39,26 +37,42 @@ function findElementAndAnimate(
     cancelled = true;
     if (rafId) cancelAnimationFrame(rafId);
     if (holdTimer) clearTimeout(holdTimer);
-    if (postHoldTimer) clearTimeout(postHoldTimer);
     window.removeEventListener('wheel', stopOnUserInput);
     window.removeEventListener('touchstart', stopOnUserInput);
+    if (activeCancelFn === cleanup) {
+      activeCancelFn = null;
+    }
   };
 
   activeCancelFn = cleanup;
   window.addEventListener('wheel', stopOnUserInput, { passive: true });
   window.addEventListener('touchstart', stopOnUserInput, { passive: true });
 
-  const beginAnimation = (el: HTMLElement) => {
+  const startGlide = () => {
     if (cancelled) return;
 
-    // 1. Pre-scroll hold so dropdown/drawer closes cleanly before viewport moves
+    // 1. Pre-scroll hold so dropdown/drawer closes smoothly before viewport glides
     holdTimer = setTimeout(() => {
       if (cancelled) return;
 
+      const resolvedTarget = getTargetY();
+      if (resolvedTarget === null) {
+        cleanup();
+        return;
+      }
+
       const startY = window.scrollY;
-      const rect = el.getBoundingClientRect();
-      const targetY = Math.max(0, startY + rect.top - offsetPx);
-      const distance = targetY - startY;
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const initialTargetY = Math.min(maxScroll, Math.max(0, resolvedTarget));
+
+      if (Math.abs(initialTargetY - startY) < 2) {
+        cleanup();
+        return;
+      }
+
       const startTime = performance.now();
 
       const step = (now: number) => {
@@ -67,29 +81,25 @@ function findElementAndAnimate(
         const progress = Math.min(1, elapsed / durationMs);
         const eased = easeInOutQuint(progress);
 
-        window.scrollTo({ top: startY + distance * eased, behavior: 'auto' });
+        // Track target dynamically in case sticky/in-view sections shift height slightly
+        const freshTarget = getTargetY();
+        const clampedTarget =
+          freshTarget !== null
+            ? Math.min(
+                Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+                Math.max(0, freshTarget)
+              )
+            : initialTargetY;
+
+        const nextY = startY + (clampedTarget - startY) * eased;
+        window.scrollTo({ top: nextY, behavior: 'auto' });
 
         if (progress < 1) {
           rafId = requestAnimationFrame(step);
         } else {
-          // 3. Post-scroll settle hold with subtle highlight pulse on target section
-          const prevTransition = el.style.transition;
-          const prevBoxShadow = el.style.boxShadow;
-          const prevBorderRadius = el.style.borderRadius;
-          el.style.transition = 'box-shadow 450ms ease';
-          if (!el.style.borderRadius) el.style.borderRadius = '24px';
-          el.style.boxShadow = '0 0 0 1px rgba(56, 189, 248, 0.25), 0 0 36px rgba(56, 189, 248, 0.08)';
-
-          window.history.replaceState(null, '', `/#${targetId}`);
-
-          postHoldTimer = setTimeout(() => {
-            el.style.boxShadow = prevBoxShadow;
-            el.style.borderRadius = prevBorderRadius;
-            setTimeout(() => {
-              el.style.transition = prevTransition;
-            }, 460);
-            cleanup();
-          }, 500);
+          // Stay exactly at final rested position with no post-scroll jump
+          window.scrollTo({ top: clampedTarget, behavior: 'auto' });
+          cleanup();
         }
       };
 
@@ -97,30 +107,26 @@ function findElementAndAnimate(
     }, preHoldMs);
   };
 
-  const pollForTarget = () => {
+  const waitForTargetReady = () => {
     if (cancelled) return;
-    const el = document.getElementById(targetId);
-    if (el) {
-      beginAnimation(el);
+    if (getTargetY() !== null) {
+      startGlide();
       return;
     }
     waitAttempts += 1;
     if (waitAttempts < 40) {
-      rafId = requestAnimationFrame(pollForTarget);
+      rafId = requestAnimationFrame(waitForTargetReady);
     } else {
       cleanup();
     }
   };
 
-  pollForTarget();
+  waitForTargetReady();
 }
 
 /**
- * Handles section link navigation with:
- * - Pre-scroll hold (~260ms)
- * - Smooth quintic-eased scroll (~1100ms)
- * - Post-scroll settle hold (~500ms)
- * Supports cross-page navigation back to `/` when invoked from `/blog`, `/about`, etc.
+ * Smoothly scrolls to a target section ID with a brief pre-hold,
+ * quintic ease-in-out glide (up or down), and clean settle rest.
  */
 export function navigateToSectionSmooth(
   href: string,
@@ -133,16 +139,51 @@ export function navigateToSectionSmooth(
   const targetId = href.slice(hashIdx + 1);
   if (!targetId) return;
 
+  const offsetPx = options?.offsetPx ?? 88;
+  const getSectionY = () => {
+    const el = document.getElementById(targetId);
+    if (!el) return null;
+    return Math.max(0, window.scrollY + el.getBoundingClientRect().top - offsetPx);
+  };
+
   if (pathname !== '/') {
     const navResult = navigate({ to: '/' });
     Promise.resolve(navResult).then(() => {
-      findElementAndAnimate(targetId, {
-        preHoldMs: options?.preHoldMs ?? 300,
-        durationMs: options?.durationMs ?? 1100,
-        offsetPx: options?.offsetPx ?? 88,
+      animateScrollToY(getSectionY, {
+        preHoldMs: options?.preHoldMs ?? 260,
+        durationMs: options?.durationMs ?? 1050,
       });
     });
   } else {
-    findElementAndAnimate(targetId, options);
+    animateScrollToY(getSectionY, {
+      preHoldMs: options?.preHoldMs ?? 220,
+      durationMs: options?.durationMs ?? 1050,
+    });
+  }
+}
+
+/**
+ * Smoothly scrolls back to the top of `/` when clicking a brand logo.
+ */
+export function scrollToTopSmooth(
+  pathname: string,
+  navigate: (opts: { to: string }) => Promise<void> | void,
+  options?: { preHoldMs?: number; durationMs?: number }
+) {
+  const getTopY = () => 0;
+
+  if (pathname !== '/') {
+    const navResult = navigate({ to: '/' });
+    Promise.resolve(navResult).then(() => {
+      animateScrollToY(getTopY, {
+        preHoldMs: options?.preHoldMs ?? 180,
+        durationMs: options?.durationMs ?? 900,
+      });
+    });
+  } else {
+    animateScrollToY(getTopY, {
+      preHoldMs: options?.preHoldMs ?? 180,
+      durationMs: options?.durationMs ?? 900,
+    });
   }
 }
