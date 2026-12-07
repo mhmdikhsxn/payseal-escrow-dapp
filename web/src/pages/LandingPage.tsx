@@ -806,6 +806,7 @@ export function LandingPage() {
   const [registryTimeframe, setRegistryTimeframe] = useState<RegistryTimeframe>("7D");
   const [registryMetric, setRegistryMetric] = useState<"volume" | "tx">("volume");
   const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
+  const [autoChartIdx, setAutoChartIdx] = useState<number>(0);
   const [copiedContract, setCopiedContract] = useState<string | null>(null);
 
   const copyContract = (addr: string, name: string) => {
@@ -819,6 +820,21 @@ export function LandingPage() {
 
   // Compute Registry SVG Chart Coordinates (Simple Cyan-Blue Theme)
   const activeChartData = REGISTRY_CHART_DATA[registryTimeframe];
+
+  useEffect(() => {
+    setAutoChartIdx(0);
+    setHoveredPointIdx(null);
+  }, [registryTimeframe]);
+
+  useEffect(() => {
+    if (hoveredPointIdx !== null) return;
+    const len = activeChartData.length;
+    const timer = setInterval(() => {
+      setAutoChartIdx((prev) => (prev + 1) % len);
+    }, 1200);
+    return () => clearInterval(timer);
+  }, [hoveredPointIdx, activeChartData.length]);
+
   const maxChartVal = Math.max(...activeChartData.map((d) => d.volume)) * 1.15;
 
   const chartPoints = activeChartData.map((d, i) => {
@@ -836,8 +852,8 @@ export function LandingPage() {
 
   const chartAreaPath = `${chartLinePath} L ${chartPoints[chartPoints.length - 1].x} ${180 - 28} L ${chartPoints[0].x} ${180 - 28} Z`;
 
-  const activeHoveredPoint =
-    hoveredPointIdx !== null ? chartPoints[hoveredPointIdx] : chartPoints[chartPoints.length - 1];
+  const currentChartIdx = hoveredPointIdx ?? (autoChartIdx % chartPoints.length);
+  const activeHoveredPoint = chartPoints[currentChartIdx] ?? chartPoints[chartPoints.length - 1];
 
   return (
     <section className="pt-4 pb-12 sm:pt-12 sm:pb-20 space-y-16 sm:space-y-24">
@@ -2664,150 +2680,150 @@ export function LandingPage() {
             )}
           </div>
 
-          {/* SVG Canvas - Cyan/Blue gradient with price per part above each point */}
-          <div className="relative w-full h-44 sm:h-52 select-none">
-            <svg
-              className="w-full h-full overflow-visible"
-              viewBox="0 0 800 180"
-              preserveAspectRatio="none"
+          {/* Responsive Chart Wrapper: keeps proportions crisp without squishing circles/labels */}
+          <div className="w-full overflow-x-auto sm:overflow-visible pb-1">
+            <div
+              className="relative min-w-[560px] sm:min-w-0 w-full h-52 sm:h-60 select-none"
               onMouseLeave={() => setHoveredPointIdx(null)}
             >
-              <defs>
-                <linearGradient id="cyanBlueAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.32" />
-                  <stop offset="70%" stopColor="#3b82f6" stopOpacity="0.08" />
-                  <stop offset="100%" stopColor="#080a14" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="cyanBlueStrokeGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="50%" stopColor="#06b6d4" />
-                  <stop offset="100%" stopColor="#60a5fa" />
-                </linearGradient>
-              </defs>
+              {/* SVG Layer strictly for grid lines, area fill & smooth curve */}
+              <svg
+                className="w-full h-full overflow-visible"
+                viewBox="0 0 800 180"
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <linearGradient id="cyanBlueAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.32" />
+                    <stop offset="70%" stopColor="#3b82f6" stopOpacity="0.08" />
+                    <stop offset="100%" stopColor="#080a14" stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="cyanBlueStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#38bdf8" />
+                    <stop offset="50%" stopColor="#06b6d4" />
+                    <stop offset="100%" stopColor="#60a5fa" />
+                  </linearGradient>
+                </defs>
 
-              {/* Grid lines */}
-              {[0.25, 0.6, 0.95].map((ratio, idx) => {
-                const y = 180 - 24 - ratio * (180 - 48);
-                return (
-                  <line
-                    key={idx}
-                    x1={35}
-                    y1={y}
-                    x2={765}
-                    y2={y}
-                    stroke="rgba(6, 182, 212, 0.1)"
-                    strokeDasharray="4 4"
-                  />
-                );
-              })}
+                {/* Grid lines */}
+                {[0.25, 0.6, 0.95].map((ratio, idx) => {
+                  const y = 180 - 24 - ratio * (180 - 48);
+                  return (
+                    <line
+                      key={idx}
+                      x1={35}
+                      y1={y}
+                      x2={765}
+                      y2={y}
+                      stroke="rgba(6, 182, 212, 0.1)"
+                      strokeDasharray="4 4"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  );
+                })}
 
-              {/* Area path */}
-              <motion.path
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4 }}
-                d={chartAreaPath}
-                fill="url(#cyanBlueAreaGrad)"
-              />
+                {/* Area path */}
+                <motion.path
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.45 }}
+                  d={chartAreaPath}
+                  fill="url(#cyanBlueAreaGrad)"
+                />
 
-              {/* Glowing stroke path */}
-              <motion.path
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                d={chartLinePath}
-                fill="none"
-                stroke="url(#cyanBlueStrokeGrad)"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+                {/* Smooth continuous stroke path looping left-to-right draw sweep */}
+                <motion.path
+                  key={`line-${registryTimeframe}`}
+                  initial={{ pathLength: 0, opacity: 0.4 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: 1.4, ease: EASE_OUT }}
+                  d={chartLinePath}
+                  fill="none"
+                  stroke="url(#cyanBlueStrokeGrad)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
 
-              {/* Data points with per-part price tags */}
+              {/* Crisp HTML/CSS Overlay for Circles, Value Pills & Labels (Never distorts or squishes) */}
               {chartPoints.map((pt, idx) => {
-                const isHovered = hoveredPointIdx === idx;
-                const isCurrentActive = (hoveredPointIdx ?? (chartPoints.length - 1)) === idx;
+                const leftPct = (pt.x / 800) * 100;
+                const topPct = (pt.y / 180) * 100;
+                const isCurrentActive = currentChartIdx === idx;
+
                 return (
-                  <g
+                  <button
                     key={idx}
-                    className="cursor-pointer"
+                    type="button"
                     onMouseEnter={() => setHoveredPointIdx(idx)}
                     onClick={() => setHoveredPointIdx(idx)}
+                    aria-label={`${pt.label}: ${pt.volumeFmt}`}
+                    style={{ left: `${leftPct}%` }}
+                    className="group absolute inset-y-0 -translate-x-1/2 w-14 flex flex-col items-center cursor-pointer focus:outline-none"
                   >
-                    {/* Vertical dashed guide line */}
+                    {/* Vertical Dashed Guide Line (smoothly glides left-to-right) */}
                     {isCurrentActive && (
-                      <line
-                        x1={pt.x}
-                        y1={12}
-                        x2={pt.x}
-                        y2={156}
-                        stroke="rgba(6, 182, 212, 0.45)"
-                        strokeDasharray="3 3"
-                        strokeWidth="1.5"
+                      <motion.div
+                        layoutId="registryActiveGuideLine"
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                        className="pointer-events-none absolute top-3 bottom-6 w-px border-l border-dashed border-cyan-400/50"
                       />
                     )}
 
-                    {/* Price tag above each point */}
-                    <g className="transition-all duration-150">
-                      <rect
-                        x={pt.x - 30}
-                        y={Math.max(pt.y - 28, 4)}
-                        width={60}
-                        height={18}
-                        rx={5}
-                        fill={isCurrentActive ? "#06b6d4" : "#080a14"}
-                        stroke={isCurrentActive ? "#38bdf8" : "rgba(6, 182, 212, 0.35)"}
-                        strokeWidth={1}
+                    {/* Price Pill Above Point */}
+                    <motion.div
+                      style={{ top: `max(4px, calc(${topPct}% - 32px))` }}
+                      animate={{
+                        scale: isCurrentActive ? 1.06 : 1,
+                        y: isCurrentActive ? -2 : 0,
+                      }}
+                      transition={{ duration: 0.3, ease: EASE_OUT }}
+                      className={`pointer-events-none absolute px-2 py-0.5 rounded-md font-mono text-[10px] font-bold whitespace-nowrap border transition-colors duration-300 ${
+                        isCurrentActive
+                          ? "bg-cyan-400 text-[#080a14] border-sky-300 shadow-[0_0_16px_rgba(6,182,212,0.45)]"
+                          : "bg-[#080a14]/95 text-sky-100 border-cyan-500/35"
+                      }`}
+                    >
+                      {pt.volumeFmt}
+                    </motion.div>
+
+                    {/* Crisp Circular Node */}
+                    <div
+                      style={{ top: `${topPct}%` }}
+                      className="pointer-events-none absolute -translate-y-1/2 flex items-center justify-center"
+                    >
+                      {isCurrentActive && (
+                        <motion.span
+                          layoutId="registryActiveNodeHalo"
+                          transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                          className="absolute w-6 h-6 rounded-full bg-cyan-400/25 blur-[2px]"
+                        />
+                      )}
+                      <span
+                        className={`relative rounded-full bg-[#080a14] transition-all duration-300 ${
+                          isCurrentActive
+                            ? "w-3.5 h-3.5 border-[2.5px] border-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.8)]"
+                            : "w-2.5 h-2.5 border-2 border-cyan-500"
+                        }`}
                       />
-                      <text
-                        x={pt.x}
-                        y={Math.max(pt.y - 15, 17)}
-                        textAnchor="middle"
-                        fill={isCurrentActive ? "#080a14" : "#e0f2fe"}
-                        fontSize="9.5"
-                        fontWeight="700"
-                        fontFamily="monospace"
-                      >
-                        {pt.volumeFmt}
-                      </text>
-                    </g>
+                    </div>
 
-                    {/* Point Circle */}
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={isHovered ? 6 : 4}
-                      fill="#080a14"
-                      stroke={isCurrentActive ? "#38bdf8" : "#06b6d4"}
-                      strokeWidth={isCurrentActive ? 2.5 : 2}
-                      className="transition-all duration-150"
-                    />
-
-                    {/* Label at bottom */}
-                    <text
-                      x={pt.x}
-                      y={172}
-                      textAnchor="middle"
-                      fill={isCurrentActive ? "#ffffff" : "rgba(255, 255, 255, 0.45)"}
-                      fontSize="10"
-                      fontWeight={isCurrentActive ? "600" : "400"}
-                      fontFamily="monospace"
+                    {/* Bottom Day / Axis Label */}
+                    <span
+                      className={`pointer-events-none absolute bottom-0 font-mono text-[11px] whitespace-nowrap transition-colors duration-300 ${
+                        isCurrentActive
+                          ? "text-white font-semibold"
+                          : "text-white/45"
+                      }`}
                     >
                       {pt.label}
-                    </text>
-
-                    {/* Invisible hit area for easier hover/click */}
-                    <rect
-                      x={pt.x - 35}
-                      y={0}
-                      width={70}
-                      height={180}
-                      fill="transparent"
-                    />
-                  </g>
+                    </span>
+                  </button>
                 );
               })}
-            </svg>
+            </div>
           </div>
 
      
