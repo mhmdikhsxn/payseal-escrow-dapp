@@ -40,6 +40,7 @@ import {
 import { useEscrowProjects } from "@/hooks/useEscrowData";
 import { useTxToast } from "@/hooks/useTxToast";
 import { APP_CONFIG } from "@/lib/contracts";
+import { navigateToSectionSmooth } from "@/lib/scroll";
 import { fmtUSDC, shortAddr } from "@/lib/utils";
 import { NetworkSepolia, TokenUSDC, TokenUSDT } from "@web3icons/react";
 
@@ -831,6 +832,10 @@ export function LandingPage() {
               </button>
               <a
                 href="#how-it-works"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToSectionSmooth('/#how-it-works', '/', () => {});
+                }}
                 className="px-6 py-3 rounded-xl text-sm font-medium border border-white/15 bg-white/5 text-white hover:bg-white/10 transition inline-flex items-center gap-2"
               >
                 <span>How Payseal.Fi Works</span>

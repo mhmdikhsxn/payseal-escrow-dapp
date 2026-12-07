@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useRouterState } from '@tanstack/react-router';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useEscrowEnvironment, useEscrowProjects } from '@/hooks/useEscrowData';
 import { APP_CONFIG } from '@/lib/contracts';
+import { navigateToSectionSmooth } from '@/lib/scroll';
 import { fmtUSDC } from '@/lib/utils';
 import { NetworkSepolia, TokenUSDC } from '@web3icons/react';
 
@@ -27,6 +28,7 @@ type DropdownKey = 'protocol' | 'resources' | null;
 type TopNavKey = 'protocol' | 'dashboard' | 'create' | 'room' | 'resources' | 'blog' | 'about' | null;
 
 export function Navbar() {
+  const navigate = useNavigate();
   const { location } = useRouterState();
   const { projects } = useEscrowProjects();
   const env = useEscrowEnvironment();
@@ -200,9 +202,11 @@ export function Navbar() {
                           <a
                             key={item.label}
                             href={item.href}
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.preventDefault();
                               setClickedSection('protocol');
                               setOpenDropdown(null);
+                              navigateToSectionSmooth(item.href, pathname, navigate);
                             }}
                             className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white transition"
                           >
@@ -293,9 +297,11 @@ export function Navbar() {
                           <a
                             key={item.label}
                             href={item.href}
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.preventDefault();
                               setClickedSection('resources');
                               setOpenDropdown(null);
+                              navigateToSectionSmooth(item.href, pathname, navigate);
                             }}
                             className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white transition"
                           >
@@ -522,7 +528,14 @@ export function Navbar() {
                                     <a
                                       key={item.label}
                                       href={item.href}
-                                      onClick={() => setMobileOpen(false)}
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        setMobileOpen(false);
+                                        setMobileSection(null);
+                                        navigateToSectionSmooth(item.href, pathname, navigate, {
+                                          preHoldMs: 280,
+                                        });
+                                      }}
                                       className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
                                     >
                                       <Icon className={`w-3.5 h-3.5 ${item.accent} shrink-0`} />
@@ -615,7 +628,14 @@ export function Navbar() {
                                     <a
                                       key={item.label}
                                       href={item.href}
-                                      onClick={() => setMobileOpen(false)}
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        setMobileOpen(false);
+                                        setMobileSection(null);
+                                        navigateToSectionSmooth(item.href, pathname, navigate, {
+                                          preHoldMs: 280,
+                                        });
+                                      }}
                                       className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:text-white hover:bg-white/[0.05] transition"
                                     >
                                       <Icon className={`w-3.5 h-3.5 ${item.accent} shrink-0`} />

@@ -1,13 +1,21 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
 import { useEscrowEnvironment } from '@/hooks/useEscrowData';
 import { APP_CONFIG } from '@/lib/contracts';
+import { navigateToSectionSmooth } from '@/lib/scroll';
 import { shortAddr } from '@/lib/utils';
 import { NetworkSepolia, TokenUSDC } from '@web3icons/react';
 
 export function Footer() {
+  const navigate = useNavigate();
+  const { location } = useRouterState();
   const env = useEscrowEnvironment();
   const year = new Date().getFullYear();
+
+  const handleHashClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    navigateToSectionSmooth(href, location.pathname, navigate);
+  };
 
   return (
     <footer className="relative z-30 border-t border-white/10 bg-[#050505] mt-20">
@@ -46,22 +54,38 @@ export function Footer() {
             </div>
             <ul className="space-y-2.5 text-xs text-zinc-400">
               <li>
-                <a href="/#roles" className="hover:text-white transition">
+                <a
+                  href="/#roles"
+                  onClick={(e) => handleHashClick(e, '/#roles')}
+                  className="hover:text-white transition"
+                >
                   Freelancers &amp; Clients
                 </a>
               </li>
               <li>
-                <a href="/#how-it-works" className="hover:text-white transition">
+                <a
+                  href="/#how-it-works"
+                  onClick={(e) => handleHashClick(e, '/#how-it-works')}
+                  className="hover:text-white transition"
+                >
                   How It Works
                 </a>
               </li>
               <li>
-                <a href="/#safeguards" className="hover:text-white transition">
+                <a
+                  href="/#safeguards"
+                  onClick={(e) => handleHashClick(e, '/#safeguards')}
+                  className="hover:text-white transition"
+                >
                   Security Architecture
                 </a>
               </li>
               <li>
-                <a href="/#contracts" className="hover:text-white transition">
+                <a
+                  href="/#contracts"
+                  onClick={(e) => handleHashClick(e, '/#contracts')}
+                  className="hover:text-white transition"
+                >
                   Smart Contracts
                 </a>
               </li>
@@ -87,12 +111,20 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="/#testimonials" className="hover:text-white transition">
+                <a
+                  href="/#testimonials"
+                  onClick={(e) => handleHashClick(e, '/#testimonials')}
+                  className="hover:text-white transition"
+                >
                   Testimonials
                 </a>
               </li>
               <li>
-                <a href="/#faq" className="hover:text-white transition">
+                <a
+                  href="/#faq"
+                  onClick={(e) => handleHashClick(e, '/#faq')}
+                  className="hover:text-white transition"
+                >
                   FAQ
                 </a>
               </li>
