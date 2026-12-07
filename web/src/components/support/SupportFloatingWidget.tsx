@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertTriangle,
   ArrowLeft,
   Eye,
   FileText,
@@ -213,6 +215,7 @@ const menuItemVariants = {
 export function SupportFloatingWidget() {
   const [isOpenMenu, setIsOpenMenu] = useState<boolean>(false);
   const [isOpenChat, setIsOpenChat] = useState<boolean>(false);
+  const [isTelegramModalOpen, setIsTelegramModalOpen] = useState<boolean>(false);
   const [selectedTopic, setSelectedTopic] = useState<FAQCategory | null>(null);
 
   const [inputText, setInputText] = useState<string>('');
@@ -327,10 +330,12 @@ export function SupportFloatingWidget() {
   };
 
   const openTelegramCommunity = () => {
-    window.open('https://t.me/payseal_fi', '_blank', 'noopener,noreferrer');
+    setIsOpenMenu(false);
+    setIsOpenChat(false);
+    setIsTelegramModalOpen(true);
   };
 
-  const isWidgetVisible = isScrolledPastHero || isOpenChat || isOpenMenu;
+  const isWidgetVisible = isScrolledPastHero || isOpenChat || isOpenMenu || isTelegramModalOpen;
 
   return (
     <div
@@ -695,6 +700,86 @@ export function SupportFloatingWidget() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Telegram Coming Soon Notice Modal */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {isTelegramModalOpen && (
+              <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setIsTelegramModalOpen(false)}
+                  className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+                />
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: 12 }}
+                  transition={{ duration: 0.2 }}
+                  className="relative z-10 w-full max-w-sm rounded-3xl bg-[#0d1017]/95 backdrop-blur-2xl border border-amber-500/30 p-6 shadow-[0_24px_60px_rgba(0,0,0,0.8)] space-y-5 overflow-hidden"
+                >
+                  <div className="pointer-events-none absolute -right-12 -top-12 w-36 h-36 rounded-full bg-amber-500/15 blur-3xl" />
+
+                  <div className="flex items-center justify-between relative z-10">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-mono uppercase tracking-wider font-semibold">
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      Notice
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsTelegramModalOpen(false)}
+                      aria-label="Close Telegram notice"
+                      className="w-8 h-8 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5 text-center relative z-10">
+                    <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-bold text-white tracking-tight">
+                      Telegram Coming Soon
+                    </h3>
+                    <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                      Our official Payseal.Fi Telegram community channel is currently under
+                      preparation and is not available yet. Please check back soon or use
+                      Contact Us for immediate assistance.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 pt-1 relative z-10">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsTelegramModalOpen(false);
+                        setIsOpenChat(true);
+                      }}
+                      className="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-zinc-200 text-xs font-medium transition cursor-pointer"
+                    >
+                      Contact Us
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsTelegramModalOpen(false)}
+                      className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#077A65] via-[#098C76] to-[#0A8884] hover:brightness-110 text-white text-xs font-semibold transition cursor-pointer"
+                    >
+                      Got it
+                    </button>
+                  </div>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 }
