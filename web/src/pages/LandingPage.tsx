@@ -720,6 +720,88 @@ export function LandingPage() {
       ? TESTIMONIALS
       : TESTIMONIALS.filter((t) => t.category === testimonialFilter);
 
+  // Desktop: slide 1 card to the left every 3 seconds
+  const [desktopTestimonialStep, setDesktopTestimonialStep] = useState<number>(0);
+  const [isDesktopTestimonialPaused, setIsDesktopTestimonialPaused] =
+    useState<boolean>(false);
+
+  // Mobile: 3 stacked cards animating sequentially top -> middle -> bottom linearly left
+  const [mobileTestimonialSteps, setMobileTestimonialSteps] = useState<
+    [number, number, number]
+  >([0, 0, 0]);
+
+  useEffect(() => {
+    setDesktopTestimonialStep(0);
+    setMobileTestimonialSteps([0, 0, 0]);
+  }, [testimonialFilter]);
+
+  useEffect(() => {
+    if (isDesktopTestimonialPaused) return;
+    const timer = setInterval(() => {
+      setDesktopTestimonialStep((prev) => prev + 1);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [isDesktopTestimonialPaused, testimonialFilter]);
+
+  useEffect(() => {
+    let t1: ReturnType<typeof setTimeout>;
+    let t2: ReturnType<typeof setTimeout>;
+
+    const runCascade = () => {
+      // 1. Top card slides left first
+      setMobileTestimonialSteps((prev) => [prev[0] + 1, prev[1], prev[2]]);
+
+      // 2. Middle card follows after 650ms
+      t1 = setTimeout(() => {
+        setMobileTestimonialSteps((prev) => [prev[0], prev[1] + 1, prev[2]]);
+      }, 650);
+
+      // 3. Bottom card follows after 1300ms
+      t2 = setTimeout(() => {
+        setMobileTestimonialSteps((prev) => [prev[0], prev[1], prev[2] + 1]);
+      }, 1300);
+    };
+
+    const interval = setInterval(runCascade, 5000);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [testimonialFilter]);
+
+  const renderTestimonialCard = (item: (typeof TESTIMONIALS)[number]) => (
+    <div className="h-full rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 flex flex-col justify-between border border-teal-500/35 hover:border-teal-400/60 bg-[#06090e]/75 hover:bg-[#06090e]/90 backdrop-blur-md transition-colors duration-300 shadow-xl">
+      <div className="space-y-4">
+        <div className="text-sm sm:text-[14.5px] text-zinc-200 leading-relaxed font-normal min-h-[76px]">
+          <span className="text-zinc-500 font-serif text-lg leading-none mr-1.5 select-none opacity-80">
+            &ldquo;
+          </span>
+          <span>{item.quote}</span>
+          <span className="text-zinc-500 font-serif text-lg leading-none ml-1.5 select-none opacity-80">
+            &rdquo;
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
+          <span className="text-[11px] font-mono px-3 py-1 rounded-lg border border-white/15 text-zinc-300 bg-white/[0.02]">
+            {item.project}
+          </span>
+          <span className="text-[11px] font-mono px-3 py-1 rounded-full border border-white/15 text-zinc-300 bg-white/[0.02]">
+            {item.highlight}
+          </span>
+        </div>
+      </div>
+
+      <div className="pt-4 border-t border-white/10 mt-4">
+        <div className="text-sm sm:text-[15px] font-semibold text-white tracking-tight">
+          {item.name}
+        </div>
+        <div className="text-xs text-zinc-400 truncate mt-0.5">{item.role}</div>
+      </div>
+    </div>
+  );
+
   // Interactive On-Chain Registry Chart States
   const [registryTimeframe, setRegistryTimeframe] = useState<RegistryTimeframe>("7D");
   const [registryMetric, setRegistryMetric] = useState<"volume" | "tx">("volume");
@@ -2401,60 +2483,66 @@ export function LandingPage() {
           </div>
         </div>
 
-        {/* Infinite Horizontal Testimonials Marquee (CSS Alpha Mask for True Transparency) */}
+        {/* Desktop: Card-by-Card Step Carousel (Slides 1 card left every 3 seconds) */}
         <div
-          className="relative w-full overflow-hidden py-3 select-none group"
-          style={{
-            maskImage:
-              "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
-          }}
+          onMouseEnter={() => setIsDesktopTestimonialPaused(true)}
+          onMouseLeave={() => setIsDesktopTestimonialPaused(false)}
+          className="hidden sm:block relative w-full overflow-hidden py-3 select-none"
         >
-          {/* Continuous Infinite Horizontal Track (duplicated 3x for seamless loop) */}
-          <div
-            key={testimonialFilter}
-            className="animate-infinite-scroll flex items-stretch gap-5 py-2 group-hover:[animation-play-state:paused]"
-          >
-            {[...filteredTestimonials, ...filteredTestimonials, ...filteredTestimonials].map((item, idx) => (
-              <div
-                key={`${item.id}-${idx}`}
-                className="w-[320px] sm:w-[380px] shrink-0 rounded-[28px] p-6 sm:p-7 flex flex-col justify-between border border-teal-500/35 hover:border-teal-400/60 bg-[#06090e]/75 hover:bg-[#06090e]/90 backdrop-blur-md transition-all duration-300 shadow-xl"
-              >
-                {/* Bagian Atas: Kata-kata / Quote & 2 Badges */}
-                <div className="space-y-4">
-                  {/* Quote dengan tanda petik pembuka dan penutup */}
-                  <div className="text-sm sm:text-[14.5px] text-zinc-200 leading-relaxed font-normal min-h-[76px]">
-                    <span className="text-zinc-500 font-serif text-lg leading-none mr-1.5 select-none opacity-80">
-                      &ldquo;
-                    </span>
-                    <span>{item.quote}</span>
-                    <span className="text-zinc-500 font-serif text-lg leading-none ml-1.5 select-none opacity-80">
-                      &rdquo;
-                    </span>
-                  </div>
-
-                  {/* 2 Badges Bersebelahan (Project & Highlight) */}
-                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                    <span className="text-[11px] font-mono px-3 py-1 rounded-lg border border-white/15 text-zinc-300 bg-white/[0.02]">
-                      {item.project}
-                    </span>
-                    <span className="text-[11px] font-mono px-3 py-1 rounded-full border border-white/15 text-zinc-300 bg-white/[0.02]">
-                      {item.highlight}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Bagian Bawah: Garis Pembatas + Nama & Role */}
-                <div className="pt-4 border-t border-white/10 mt-4">
-                  <div className="text-sm sm:text-[15px] font-semibold text-white tracking-tight">
-                    {item.name}
-                  </div>
-                  <div className="text-xs text-zinc-400 truncate mt-0.5">{item.role}</div>
-                </div>
-              </div>
-            ))}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 py-2">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {[0, 1, 2].map((offset) => {
+                const seqIdx = desktopTestimonialStep + offset;
+                const item =
+                  filteredTestimonials[seqIdx % filteredTestimonials.length];
+                return (
+                  <motion.div
+                    key={`${testimonialFilter}-desk-${seqIdx}`}
+                    layout
+                    initial={{ opacity: 0, x: 96 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -96 }}
+                    transition={{
+                      duration: 0.55,
+                      ease: EASE_OUT,
+                    }}
+                    className="h-full"
+                  >
+                    {renderTestimonialCard(item)}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
+        </div>
+
+        {/* Mobile: 3-Card Column Stacked Top-to-Bottom with Linear Leftward Cascade */}
+        <div className="sm:hidden flex flex-col gap-4 overflow-hidden py-1 select-none">
+          {[0, 1, 2].map((slotIdx) => {
+            const stepCount = mobileTestimonialSteps[slotIdx];
+            const item =
+              filteredTestimonials[
+                (slotIdx + stepCount) % filteredTestimonials.length
+              ];
+            return (
+              <div key={`slot-wrap-${slotIdx}`} className="relative overflow-hidden">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`${testimonialFilter}-mob-${slotIdx}-${stepCount}`}
+                    initial={{ opacity: 0, x: 72 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -72 }}
+                    transition={{
+                      duration: 0.34,
+                      ease: EASE_OUT,
+                    }}
+                  >
+                    {renderTestimonialCard(item)}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
       </div>
 
